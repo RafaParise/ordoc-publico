@@ -8,7 +8,7 @@ pub mod vault;
 pub use cipher::{decrypt_aead, encrypt_aead, open_from_peer, seal_for_peer, E2eePacket, SealedBox};
 pub use error::{CryptoError, Result};
 pub use keys::{
-    derive_key_argon2id, generate_salt, DeviceIdentity, MasterKey, SecretString, SubKey,
+    derive_key_argon2id, generate_salt, is_weak_public_key, DeviceIdentity, MasterKey, SecretString, SubKey,
     MASTER_KEY_LEN, SALT_LEN,
 };
 pub use portal::{chave_portal_aluno, cifrar_painel, decifrar_painel, ChavePortal, DOMINIO_PORTAL};
@@ -54,6 +54,43 @@ mod tests {
         assert_eq!(opened, attendance_batch);
 
         assert!(open_from_peer(&android_identity, &packet, aad).is_err());
+    }
+
+    /// Chaves de baixa ordem (zero, um e as duas de ordem 8 da curva 25519) são recusadas na troca de chaves, no
+    /// selar e no abrir; uma chave normal passa (item d.5 do desenho do sync, autorizado em 20/11/2026).
+    #[test]
+    fn test_chave_de_baixa_ordem_recusada() {
+        let mut um = [0u8; 32];
+        um[0] = 1;
+        let hex32 = |h: &str| -> [u8; 32] {
+            let mut k = [0u8; 32];
+            for (i, b) in k.iter_mut().enumerate() {
+                *b = u8::from_str_radix(&h[2 * i..2 * i + 2], 16).unwrap();
+            }
+            k
+        };
+        let fracas = [
+            [0u8; 32],
+            um,
+            hex32("e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800"),
+            hex32("5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157"),
+        ];
+        let eu = DeviceIdentity::generate();
+        for k in fracas {
+            assert!(is_weak_public_key(&k));
+            assert!(matches!(eu.derive_shared_channel(&k), Err(CryptoError::WeakPeerKey)));
+            assert!(matches!(seal_for_peer(&k, b"x", b"aad"), Err(CryptoError::WeakPeerKey)));
+        }
+        let par = DeviceIdentity::generate();
+        assert!(!is_weak_public_key(&par.public_key_bytes()));
+        let a = eu.derive_shared_channel(&par.public_key_bytes()).unwrap();
+        let b = par.derive_shared_channel(&eu.public_key_bytes()).unwrap();
+        assert_eq!(a.as_bytes(), b.as_bytes());
+
+        // pacote com efêmera fraca forjada: o abrir recusa antes de tentar decifrar
+        let mut pacote = seal_for_peer(&eu.public_key_bytes(), b"x", b"aad").unwrap();
+        pacote.ephemeral_sender_pub = [0u8; 32];
+        assert!(matches!(open_from_peer(&eu, &pacote, b"aad"), Err(CryptoError::WeakPeerKey)));
     }
 
     #[test]

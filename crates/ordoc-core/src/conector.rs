@@ -26,6 +26,9 @@ pub enum Plataforma {
     /// Painéis de BI: leitura analítica em lote.
     #[serde(rename = "bi")]
     PainelBi,
+    /// Educação Profissional (Moodle da EP): correção de tarefas do técnico.
+    #[serde(rename = "ep")]
+    EducacaoProfissional,
 }
 
 impl Plataforma {
@@ -35,6 +38,7 @@ impl Plataforma {
             Self::DiarioClasse => "dc",
             Self::SalaDoFuturo => "sdf",
             Self::PainelBi => "bi",
+            Self::EducacaoProfissional => "ep",
         }
     }
 
@@ -43,6 +47,7 @@ impl Plataforma {
             "dc" => Ok(Self::DiarioClasse),
             "sdf" => Ok(Self::SalaDoFuturo),
             "bi" => Ok(Self::PainelBi),
+            "ep" => Ok(Self::EducacaoProfissional),
             outro => Err(CoreError::ValorDesconhecido {
                 campo: "plataforma",
                 valor: outro.to_string(),

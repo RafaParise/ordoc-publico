@@ -5,6 +5,10 @@ pub enum CryptoError {
     #[error("Falha na operação criptográfica AEAD (dados corrompidos ou chave inválida)")]
     AeadFailure,
 
+    /// Chave pública do outro lado de baixa ordem (ou zero): o Diffie-Hellman daria um segredo previsível.
+    #[error("Chave pública do par recusada (baixa ordem: segredo combinado previsível)")]
+    WeakPeerKey,
+
     #[error("Tamanho de payload ou nonce inválido")]
     InvalidLength,
 

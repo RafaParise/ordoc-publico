@@ -5,7 +5,10 @@ use crate::{
     keys::{MasterKey, MASTER_KEY_LEN},
 };
 
+// cofre do sistema no PC (keyring); no Android a chave vem do Keystore pelo JNI
+#[cfg_attr(target_os = "android", allow(dead_code))]
 const SERVICE_NAME: &str = "com.ordoc.app.vault";
+#[cfg_attr(target_os = "android", allow(dead_code))]
 const ACCOUNT_NAME: &str = "ordoc_master_key_v1";
 
 #[cfg(not(target_os = "android"))]

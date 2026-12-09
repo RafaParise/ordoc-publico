@@ -42,6 +42,18 @@ pub enum StorageError {
     #[error("O item {0} da Outbox não está reservado (IN_FLIGHT)")]
     ItemNaoReservado(i64),
 
+    /// Par do canal P2P recusado ao gravar ou ler (id, nome, chave ou número de sequência fora do formato).
+    #[error("Par P2P inválido: {0}")]
+    ParInvalido(&'static str),
+
+    /// O aparelho não está pareado (ou o pareamento mudou de época enquanto o canal estava aberto).
+    #[error("Aparelho P2P não pareado (ou pareado de novo)")]
+    ParNaoPareado,
+
+    /// Chamada lida no Diário fora do formato (o texto nunca repete números nem nomes).
+    #[error("Chamada lida inválida: {0}")]
+    ChamadaInvalida(&'static str),
+
     #[error("Falha ao gravar {tipo} nº {} do lote: {causa}", .indice + 1)]
     Registro {
         tipo: &'static str,

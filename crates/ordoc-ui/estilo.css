@@ -6,13 +6,21 @@
   --sucesso: #10B981;
   --alerta: #F59E0B;
   --critico: #EF4444;
-  --fundo: #F8FAFC;
-  --card: #FFFFFF;
-  --borda: #E2E8F0;
-  --texto: #0F172A;
-  --suave: #475569;
-  --lateral: #0F172A;
-  --lateral-texto: #E2E8F0;
+  /* tema claro refeito em 28/11/2026 (pedido do Rafael: "cores claras que tragam calma e tranquilidade"): fundo
+     verde-acinzentado suave, cartões quase brancos, texto ardósia (menos duro que o preto) e o menu também claro */
+  --fundo: #EEF3F0;
+  --card: #FBFDFC;
+  --borda: #D5E0DA;
+  --texto: #1E2B33;
+  --suave: #52626A;
+  --lateral: #12285C;
+  --lateral-texto: #E8EEFC;
+  --lateral-brilho: rgba(255,255,255,.10);
+  --lateral-linha: rgba(255,255,255,.12);
+  /* botões comuns e chips no claro: azul bem claro com texto azul-marinho (no escuro voltam ao cartão) */
+  --botao-fundo: #E4ECFB;
+  --botao-borda: #B9CBF2;
+  --botao-texto: #17336E;
   --fonte: "Inter", "Plus Jakarta Sans", system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
@@ -20,12 +28,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) {
     --fundo: #090D16; --card: #1E293B; --borda: #334155; --texto: #E2E8F0; --suave: #94A3B8;
-    --lateral: #0B1220; color-scheme: dark;
+    --lateral: #0B1220; --lateral-texto: #E2E8F0; --lateral-brilho: rgba(255,255,255,.07); --lateral-linha: rgba(255,255,255,.08);
+    --botao-fundo: #1E293B; --botao-borda: #334155; --botao-texto: #E2E8F0; color-scheme: dark;
   }
 }
 :root[data-tema="escuro"] {
   --fundo: #090D16; --card: #1E293B; --borda: #334155; --texto: #E2E8F0; --suave: #94A3B8;
-  --lateral: #0B1220; color-scheme: dark;
+  --lateral: #0B1220; --lateral-texto: #E2E8F0; --lateral-brilho: rgba(255,255,255,.07); --lateral-linha: rgba(255,255,255,.08);
+  --botao-fundo: #1E293B; --botao-borda: #334155; --botao-texto: #E2E8F0; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -44,9 +54,9 @@ body { font-size: 15px; line-height: 1.5; }
   text-align: left; background: transparent; color: inherit; border: 0; border-radius: 8px;
   padding: 9px 12px; font: inherit; cursor: pointer;
 }
-.menu-item:hover { background: rgba(255,255,255,.07); }
+.menu-item:hover { background: var(--lateral-brilho); }
 .menu-item.ativo { background: var(--primaria); color: #fff; font-weight: 600; }
-.tema { margin-top: auto; color: #94A3B8; font-size: 13px; }
+.tema { margin-top: auto; color: var(--lateral-texto); opacity: .75; font-size: 13px; }
 
 .conteudo { flex: 1; min-width: 0; padding: 24px 32px 48px; max-width: 1100px; }
 h1 { font-size: 22px; margin: 0 0 12px; }
@@ -59,6 +69,10 @@ h3 { font-size: 15.5px; margin: 0; }
 .carregando { color: var(--suave); }
 .erro:empty { display: none; }
 .erro { color: var(--critico); font-weight: 600; }
+.ok:empty { display: none; }
+.situacao:empty { display: none; }
+.situacao { font-weight: 600; padding: 8px 10px; border-left: 4px solid var(--primaria, #2563EB); background: var(--card, #FFFFFF); }
+.ok { color: var(--sucesso); font-weight: 600; }
 .meta { color: var(--suave); font-size: 13px; margin: 4px 0; overflow-wrap: anywhere; }
 .detalhe { color: var(--suave); margin: 6px 0; }
 .acao { margin: 8px 0 4px; }
@@ -111,8 +125,8 @@ textarea {
 details { margin-top: 8px; font-size: 13px; }
 
 .botao {
-  font: inherit; font-size: 14px; border: 1px solid var(--borda); background: var(--card); color: var(--texto);
-  border-radius: 10px; padding: 8px 14px; margin: 8px 8px 0 0; cursor: pointer;
+  font: inherit; font-size: 14px; border: 1px solid var(--botao-borda, var(--borda)); background: var(--botao-fundo, var(--card));
+  color: var(--botao-texto, var(--texto)); border-radius: 10px; padding: 8px 14px; margin: 8px 8px 0 0; cursor: pointer;
 }
 .botao:hover { border-color: var(--primaria); }
 .botao.primario { background: var(--primaria); color: #fff; border-color: var(--primaria); font-weight: 600; }
@@ -121,10 +135,57 @@ details { margin-top: 8px; font-size: 13px; }
 .resposta-ia { white-space: pre-wrap; margin: 8px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .chip {
-  font: inherit; font-size: 13px; border: 1px solid var(--borda); background: var(--card); color: var(--texto);
-  border-radius: 99px; padding: 5px 12px; cursor: pointer;
+  font: inherit; font-size: 13px; border: 1px solid var(--botao-borda, var(--borda)); background: var(--botao-fundo, var(--card));
+  color: var(--botao-texto, var(--texto)); border-radius: 99px; padding: 5px 12px; cursor: pointer;
 }
 .chip:hover { border-color: var(--destaque); }
+.chip.sel { background: var(--primaria); border-color: var(--primaria); color: #fff; font-weight: 600; }
+.chip input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; margin: 0 2px 0 0; }
+h1 .dica { font-weight: 400; color: var(--suave); font-size: .8em; }
+.menu-botao { display: none; }
+.menu-itens { display: contents; }
+
+/* Painel: atalho grande para o Diário */
+.atalho {
+  display: grid; gap: 2px; width: 100%; text-align: left; font: inherit; cursor: pointer; margin: 0 0 14px;
+  background: var(--primaria); color: #fff; border: 0; border-radius: 14px; padding: 16px 18px;
+}
+.atalho strong { font-size: 18px; }
+.atalho span { opacity: .9; font-size: 14px; }
+
+/* Tela Diário: tudo por toque (dia, escola, turma, ações), alvos de pelo menos 44 px */
+.tela-diario .chip { padding: 9px 14px; font-size: 14.5px; min-height: 40px; }
+.tela-diario .chip.turma { font-weight: 700; min-width: 64px; }
+.tela-diario .chip.sem-aula { opacity: .55; }
+.barra-dia { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 4;
+  background: var(--fundo); padding: 6px 0; }
+.passo { font: inherit; min-width: 40px; min-height: 40px; border-radius: 10px; border: 1px solid var(--borda);
+  background: var(--card); color: var(--texto); cursor: pointer; }
+.passo.grande { min-width: 48px; min-height: 48px; font-size: 18px; }
+.barra-dia .dia { position: relative; flex: 1 1 160px; display: grid; place-items: center; min-height: 48px;
+  background: var(--card); border: 1px solid var(--borda); border-radius: 12px; font-weight: 700; font-size: 16px; }
+.barra-dia .dia input[type=date] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.aulas-dia { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px; }
+.aulas-dia > li { background: var(--card); border: 1px solid var(--borda); border-left: 6px solid var(--borda);
+  border-radius: 12px; padding: 4px 12px 10px; }
+.aulas-dia > li.cor.verde { border-left-color: var(--sucesso); }
+.aulas-dia > li.cor.amarelo { border-left-color: var(--alerta); }
+.aulas-dia > li.cor.vermelho { border-left-color: var(--critico); }
+.aulas-dia > li.cor.branco { border-left-color: #94A3B8; }
+.aula-linha { display: grid; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit;
+  padding: 8px 0; cursor: pointer; }
+.aula-titulo { font-weight: 700; font-size: 15.5px; }
+.aula-cor { color: var(--suave); font-size: 13px; }
+.acoes-aula h4 { margin: 10px 0 2px; font-size: 14px; }
+.acoes-aula h4 input { width: 20px; height: 20px; vertical-align: middle; }
+.passos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.passos b { min-width: 2ch; text-align: center; font-size: 16px; }
+.botao.largo { width: 100%; min-height: 52px; font-size: 16px; margin: 6px 0 0; }
+.botao:disabled { opacity: .55; cursor: default; }
+.resultado:empty { display: none; }
+.resultado { padding-left: 18px; }
+.ocorrencia { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-top: 16px; }
+.ocorrencia summary { font-weight: 700; cursor: pointer; font-size: 15px; }
 
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .portal {
@@ -144,10 +205,18 @@ details { margin-top: 8px; font-size: 13px; }
 
 @media (max-width: 760px) {
   .casca { flex-direction: column; }
-  .lateral { width: auto; height: auto; position: static; flex-direction: row; flex-wrap: wrap; padding: 10px; }
-  .marca { padding: 4px 8px; width: 100%; }
-  .menu-item { padding: 6px 10px; font-size: 13.5px; }
+  .lateral { width: auto; height: auto; position: sticky; top: 0; z-index: 10; flex-direction: column; padding: 6px 10px; }
+  .marca { padding: 4px 4px; width: 100%; }
+  .menu-botao { display: inline-block; margin-left: auto; font: inherit; font-size: 15px; color: inherit; cursor: pointer;
+    background: var(--lateral-brilho); color: inherit; border: 0; border-radius: 10px; padding: 10px 14px; }
+  .menu-itens, .lateral .tema { display: none; }
+  .lateral.aberta .menu-itens { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .lateral.aberta .tema { display: block; }
+  .menu-item { padding: 12px 10px; font-size: 15px; }
   .tema { margin-top: 0; }
+  h1 { font-size: 20px; }
+  h1 .dica { display: none; }
+  .barra-dia { top: 58px; }
   .conteudo { padding: 16px; }
   .resumo { flex-direction: column; align-items: stretch; }
   .anel { align-self: center; }
@@ -172,4 +241,817 @@ details { margin-top: 8px; font-size: 13px; }
 .decisao { display: flex; align-items: center; gap: 16px; margin: 8px 0; }
 .decisao input[type=number] { width: 64px; font: inherit; font-size: 16px; padding: 6px; border: 1px solid var(--borda); border-radius: 8px; background: var(--card); color: var(--texto); }
 .decisao .incluir input { width: 20px; height: 20px; vertical-align: middle; }
-.confirmar { position: sticky; top: 0; z-index: 5; background: var(--card); border: 2px solid var(--primaria); border-radius: 12px; padding: 12px; margin: 10px 0; }
+.confirmar { position: static; background: var(--card); border: 2px solid var(--primaria); border-radius: 12px; padding: 12px; margin: 10px 0; }
+.confirmar { max-height: 55vh; overflow: auto; }
+/* Corrigir (EP): imagem do envio, links para o avaliador e a lista de tarefas */
+.parte-midia { margin: 8px 0; }
+.imagem-envio { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--borda); background: #fff; }
+.lista-ep { margin: 10px 0 14px; }
+.lista-ep .tarefa-ep { display: block; width: 100%; text-align: left; margin: 6px 0; }
+
+/* Fila offline: envios guardados (some quando vazia) */
+.fila { background: var(--card); border: 1px solid var(--borda); border-left: 5px solid var(--destaque); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+.fila.fila-falha { border-left-color: var(--alerta); }
+.fila-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fila-linha strong { flex: 1 1 200px; }
+.fila-msg { margin: 6px 0 0; color: var(--suave); font-size: .9rem; }
+.fila-msg:empty { display: none; }
+.fila-itens { list-style: none; padding: 0; margin: 8px 0 0; }
+.fila-itens li { padding: 6px 0; border-top: 1px solid var(--borda); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.fila-onde { font-weight: 600; }
+.fila-erro { flex-basis: 100%; color: var(--suave); font-family: "JetBrains Mono", monospace; overflow-wrap: anywhere; }
+
+/* Relatório do aluno */
+.relatorio-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
+.relatorio-form label { display: grid; gap: 4px; font-size: .9rem; color: var(--suave); }
+.relatorio-form input[type="text"] { padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px; background: var(--card); color: var(--texto); }
+.relatorio-check { grid-auto-flow: column; justify-content: start; align-items: center; }
+.relatorio-msg { color: var(--suave); }
+.relatorio-msg:empty { display: none; }
+.relatorio-doc { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 16px; margin-top: 12px; }
+.relatorio-doc header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.relatorio-doc header strong { flex: 1 1 200px; }
+.relatorio-doc h3 { margin: 16px 0 6px; font-size: 1rem; }
+.relatorio-doc ul { margin: 0; padding-left: 18px; }
+.relatorio-doc li { margin: 3px 0; overflow-wrap: anywhere; }
+.relatorio-doc textarea { width: 100%; box-sizing: border-box; font-family: "JetBrains Mono", monospace; font-size: .8rem; }
+/* só os selos coloridos do relatório têm letra branca (antes valia para todo .selo e apagava os outros) */
+.selo-ok, .selo-atencao, .selo-critico { padding: 2px 10px; border-radius: 99px; font-weight: 600; color: #fff; }
+.selo-ok { background: var(--sucesso, #10B981); }
+.selo-atencao { background: var(--alerta); }
+.selo-critico { background: var(--critico); }
+.relatorio-parecidos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.relatorio-parecidos p { flex-basis: 100%; margin: 0; }
+
+/* tarefas em segundo plano (faixa no topo) */
+.tarefas { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.tarefas:empty { display: none; }
+.tarefa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--borda); box-shadow: 0 2px 8px rgba(15, 23, 42, .12); }
+.tarefa-txt { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: .92rem; }
+.tarefa progress { flex: 1 1 100%; height: 8px; accent-color: #0D9488; }
+.tarefa.aviso { border-left: 4px solid #10B981; }
+.tarefa.aviso.falhou { border-left-color: #EF4444; }
+.pergunta-perfil { padding: 12px; border-radius: 10px; border: 2px solid #2563EB; background: var(--card); margin: 8px 0; }
+.chips.grandes .botao { flex: 1 1 140px; min-height: 52px; font-size: 1.05rem; }
+
+/* Alvos de toque (auditoria no celular, 19/11/2026): nada clicável abaixo de 40 px de altura. */
+.chip { min-height: 40px; padding: 8px 14px; }
+.tarefa .chip { min-width: 40px; }
+.botao { min-height: 40px; }
+.botao.largo { min-height: 52px; }
+details > summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; }
+.relatorio-escrever { margin: 8px 0; }
+details > summary { list-style: none; color: var(--primaria); }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: '▸'; margin-right: 8px; }
+details[open] > summary::before { content: '▾'; }
+.campo-preencher { display: grid; gap: 4px; font-size: .9rem; color: var(--suave); }
+.campo-preencher input, .campo-preencher textarea { min-height: 40px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px; background: var(--card); color: var(--texto); font: inherit; }
+
+/* Meus concursos (Oportunidades) e cartão de prazos no Painel */
+.campo-data { display: grid; gap: 4px; margin: 8px 0; font-size: .9rem; color: var(--suave); }
+.campo-data input { min-height: 40px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px;
+  background: var(--card); color: var(--texto); font: inherit; max-width: 100%; box-sizing: border-box; }
+.marcos { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.marco { padding: 6px 10px; border-radius: 8px; background: var(--fundo); }
+.marco.urgente { background: color-mix(in srgb, var(--alerta) 18%, var(--card)); border-left: 4px solid var(--alerta); }
+
+/* Estudantes com PEI */
+.lista-pei { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; }
+/* Cartão Pacote da aula (EP): disciplina escolhida e seletor de semana/aula */
+.escolha { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.escolha .botao.ativo { background: var(--primaria); color: #fff; }
+.seletor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+/* Cartão PC e celular pareados: o código de 6 dígitos que o professor confere nos dois aparelhos */
+.pareamento-codigo { border-left: 4px solid var(--primaria); padding: 6px 10px; margin: 8px 0; }
+.codigo-grande { font-size: 2rem; letter-spacing: .3em; margin: 4px 0; }
+/* Notas e frequência (20/11/2026): só números da chamada, com a cor semântica do risco */
+.marcos li.risco-critico { border-left: 3px solid var(--critico); padding-left: .4rem; }
+.marcos li.risco-atencao { border-left: 3px solid var(--alerta); padding-left: .4rem; }
+
+/* Chamada e registro de UMA aula (como o Diário oficial: cartão do aluno com C / F) */
+.painel-aula { margin: 8px 0; display: grid; gap: 8px; }
+.chamada .alunos, .alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.aluno { display: grid; grid-template-columns: 2.4em 1fr 48px 48px; gap: 8px; align-items: center; padding: 6px 8px;
+  background: var(--card); border: 1px solid var(--borda); border-radius: 10px; }
+.aluno .nome { overflow-wrap: anywhere; }
+.aluno.sem-marca { border-left: 4px solid var(--critico); }
+.aluno.falta { background: color-mix(in srgb, var(--critico) 10%, var(--card)); }
+.aluno.dispensado { opacity: .55; grid-template-columns: 2.4em 1fr auto; }
+.cf { font: inherit; font-weight: 700; min-height: 44px; border-radius: 10px; border: 2px solid var(--borda); background: var(--card); color: var(--texto); }
+.cf.c.sel { background: var(--sucesso); border-color: var(--sucesso); color: #fff; }
+.cf.f.sel { background: var(--critico); border-color: var(--critico); color: #fff; }
+.registro-aula { display: grid; gap: 8px; }
+
+.acoes-dia { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.acoes-dia .botao { flex: 1 1 140px; min-height: 48px; }
+
+/* login de cada portal na tela Portais (aprendido pelo uso) */
+.login { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; justify-self: start; }
+.login::before { content: "● "; }
+.login.verde { color: var(--sucesso); background: color-mix(in srgb, var(--sucesso) 12%, transparent); }
+.login.vermelho { color: var(--critico); background: color-mix(in srgb, var(--critico) 12%, transparent); }
+.login.cinza { color: var(--suave); background: color-mix(in srgb, var(--suave) 12%, transparent); }
+
+/* menu por sistema (21/11/2026): função do sistema recuada embaixo dele; ponto = login (aprendido pelo uso) */
+.menu-item.sub { padding-left: 28px; font-size: .92em; opacity: .9; }
+.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 8px; vertical-align: middle; }
+.ponto.verde { background: var(--sucesso); }
+.ponto.vermelho { background: var(--critico); }
+.ponto.cinza { background: var(--suave); opacity: .6; }
+.selo-sistema { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 0 12px; }
+.sistema-login { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 720px) { .menu-item.sub { padding-left: 18px; } }
+
+/* faixa de carregamento: Minimizar vira pílula no canto com anel de progresso (21/11/2026) */
+.tarefas-topo { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; opacity: .85; }
+.pilulas { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.pilula { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; border: 1px solid var(--borda);
+  background: var(--card); color: var(--texto); box-shadow: 0 4px 14px rgba(0,0,0,.25); font: inherit; cursor: pointer; max-width: 70vw; }
+.pilula-nome { font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anel-tarefa { --p: 0; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: conic-gradient(var(--cor, #0D9488) calc(var(--p) * 1%), var(--borda) 0); }
+.anel-tarefa > span { width: 30px; height: 30px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+  font-size: 9px; font-family: "JetBrains Mono", monospace; }
+.anel-tarefa.girando { background: conic-gradient(#0D9488 25%, var(--borda) 0); animation: girar 1.2s linear infinite; }
+.anel-tarefa.girando > span { animation: girar 1.2s linear infinite reverse; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .anel-tarefa.girando, .anel-tarefa.girando > span { animation: none; } }
+
+/* Corrigir no jeito da Sala do Futuro, mais simples (21/11/2026) */
+.grade-tarefas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 10px 0; }
+.cartao-tarefa { display: grid; gap: 4px; text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--borda);
+  background: var(--card); color: var(--texto); font: inherit; cursor: pointer; }
+.cartao-tarefa:hover { border-color: var(--primaria); }
+.cartao-tarefa .selo { justify-self: start; }
+.barra-tarefa { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+.notas-rapidas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.nota { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--borda); background: var(--card); color: var(--texto);
+  font: 600 1rem inherit; cursor: pointer; }
+.nota.sel { background: var(--primaria); border-color: var(--primaria); color: #fff; }
+.navegar-envios { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0; }
+.lancar-fixo { position: sticky; bottom: 0; padding: 10px 0; background: var(--fundo); display: grid; gap: 8px; z-index: 5; }
+
+/* faixa compacta (21/11/2026, prints do A12 em pé: atravessava o cabeçalho e o menu aberto) */
+.tarefas { z-index: 9; }
+.tarefa { padding: 6px 10px; gap: 2px 8px; }
+.tarefa-txt { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.tarefa-txt b { white-space: nowrap; }
+.tarefa-txt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tarefa-txt span.mono { flex: none; }
+.tarefa progress { height: 4px; }
+.tarefa.aviso .tarefa-txt { flex-wrap: wrap; }
+.tarefa.aviso .tarefa-txt span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-width: 760px) {
+  .tarefas { top: 70px; }                              /* logo abaixo do cabeçalho com o Menu */
+  .lateral.aberta ~ .conteudo .tarefas,
+  .lateral.aberta ~ .conteudo .pilulas { display: none; }   /* menu aberto: a faixa sai do caminho */
+  .tarefa:not(.aviso) .tarefa-txt span:not(.mono) { display: none; }   /* no celular: só o nome e a % */
+}
+
+/* escolher a pasta da escola com toques (21/11/2026) */
+.escolher-pasta { display: grid; gap: 8px; margin: 8px 0; }
+.lista-pastas { display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
+.pasta { text-align: left; padding: 12px; border-radius: 10px; border: 1px solid var(--borda); background: var(--card);
+  color: var(--texto); font: inherit; cursor: pointer; }
+.pasta:hover { border-color: var(--primaria); }
+
+/* pareamento por QR (21/11/2026) */
+.pareamento-acoes { display: grid; gap: 8px; justify-items: start; }
+.qr { background: #fff; padding: 8px; border-radius: 12px; width: 240px; max-width: 70vw; }
+.qr svg { width: 100%; height: auto; display: block; }
+
+/* reuniões do Teams (tela Outlook, 24/11/2026) */
+.hora-reuniao { font-family: var(--mono); font-size: .85rem; color: var(--suave); }
+
+/* 25/11/2026: listas curtas da ficha de oportunidade (valores, avisos, perguntas) */
+.lista-curta { margin: 4px 0 10px; padding-left: 20px; }
+.lista-curta li { margin: 3px 0; overflow-wrap: anywhere; }
+.item h4 { margin: 12px 0 2px; font-size: 14px; }
+
+/* 25/11/2026: Início = régua do professor (vermelho < 50%, amarelo < 100%, verde = 100%) */
+.regua { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 16px; margin: 10px 0 14px; }
+.regua-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.regua-num { font-size: 34px; font-weight: 700; }
+.barra.grossa { height: 16px; }
+.regua-vermelha .barra-cheia { background: var(--critico, #EF4444); }
+.regua-amarela .barra-cheia { background: var(--alerta, #F59E0B); }
+.regua-verde .barra-cheia { background: var(--sucesso, #10B981); }
+.regua-vermelha .regua-num, .regua-vermelha > summary .topico-pct { color: var(--critico, #EF4444); }
+.regua-amarela .regua-num, .regua-amarela > summary .topico-pct { color: var(--alerta, #F59E0B); }
+.regua-verde .regua-num, .regua-verde > summary .topico-pct { color: var(--sucesso, #10B981); }
+.topicos { display: grid; gap: 8px; margin-bottom: 14px; }
+.topico { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; }
+.topico > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; min-height: 48px; }
+.topico > summary::-webkit-details-marker { display: none; }
+.topico > summary .barra { grid-column: 1 / -1; margin: 2px 0; }
+.topico > summary .meta { grid-column: 1 / -1; }
+.topico-nome { font-weight: 600; }
+.topico-pct { font-weight: 700; font-size: 18px; }
+.topico[open] > summary { border-bottom: 1px solid var(--borda); }
+.topico > .lista, .topico > article, .topico > div { padding: 8px 12px 12px; }
+/* texto, botão e campo direto dentro do tópico aberto: mesma margem do resto (26/11/2026, conferido no A12) */
+.topico > p, .topico > button, .topico > textarea, .topico > ul { margin-left: 14px; margin-right: 14px; }
+.topico > button:last-of-type { margin-bottom: 12px; }
+.topico > textarea { width: calc(100% - 28px); box-sizing: border-box; }
+.topico > p:last-child { padding-bottom: 12px; }
+.selo.urgente { margin-left: 8px; background: var(--alerta, #F59E0B); color: #0F172A; }
+.atalhos-linha { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.atalhos-linha .botao { flex: 1 1 140px; min-height: 48px; }
+/* 25/11 (teste no A12): o "▸" padrão do summary empurrava o nome; a barra em span não tinha largura */
+.topico > summary::before, .topico > summary::marker { content: none; display: none; }
+.topico > summary { color: var(--texto, #F8FAFC); }
+.topico > summary .topico-nome { grid-column: 1; text-align: left; color: var(--texto, #F8FAFC); }
+.topico > summary .topico-pct { grid-column: 2; grid-row: 1; }
+.topico .barra, .topico .barra-cheia { display: block; }
+.topico > summary .topico-nome::after { content: " ▾"; color: var(--suave); font-weight: 400; }
+.topico[open] > summary .topico-nome::after { content: " ▴"; }
+
+/* 25/11/2026: toda barra enche com a cor do próprio número (vermelho < 50%, amarelo < 100%, verde 100%) */
+.selo.regua-vermelha { color: var(--critico, #EF4444); border-color: var(--critico, #EF4444); }
+.selo.regua-amarela { color: var(--alerta, #F59E0B); border-color: var(--alerta, #F59E0B); }
+.selo.regua-verde { color: var(--sucesso, #10B981); border-color: var(--sucesso, #10B981); }
+.barra.regua-vermelha .barra-cheia, .regua-vermelha .barra .barra-cheia { background: var(--critico, #EF4444); }
+.barra.regua-amarela .barra-cheia, .regua-amarela .barra .barra-cheia { background: var(--alerta, #F59E0B); }
+.barra.regua-verde .barra-cheia, .regua-verde .barra .barra-cheia { background: var(--sucesso, #10B981); }
+.tarefa progress.regua-vermelha { accent-color: var(--critico, #EF4444); }
+.tarefa progress.regua-amarela { accent-color: var(--alerta, #F59E0B); }
+.tarefa progress.regua-verde { accent-color: var(--sucesso, #10B981); }
+
+/* Sala do Futuro no formato da original, com o que falta na entrada (25/11/2026) */
+.sdf-faixa { background: linear-gradient(90deg, #1E3A8A, #2563EB); color: #fff; border-radius: 14px; padding: 14px 16px;
+  display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 12px; }
+.sdf-faixa > span { opacity: .85; font-size: 14px; }
+.sdf-turmas { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.sdf-turmas .chip { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.35); }
+.sdf-titulo { margin: 14px 0 6px; font-size: 16px; }
+.sdf-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.sdf-app { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 4px; }
+.sdf-app header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sdf-falta { font-size: 14px; opacity: .85; }
+.sdf-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.sdf-acoes button { min-height: 44px; flex: 1 1 auto; }
+.sdf-ativ { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--borda); }
+.sdf-ativ-app { font-size: 12px; opacity: .75; }
+.sdf-ativ-titulo { font-weight: 600; }
+.sdf-ativ .barra { display: block; }
+
+/* Painel do aluno em três passos com a situação de cada um (25/11/2026) */
+.passos { list-style: none; padding: 0; display: grid; gap: 10px; }
+.passo { background: var(--card); border: 1px solid var(--borda); border-left: 6px solid var(--borda); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.passo.regua-vermelha { border-left-color: var(--critico, #EF4444); }
+.passo.regua-amarela { border-left-color: var(--alerta, #F59E0B); }
+.passo.regua-verde { border-left-color: var(--sucesso, #10B981); }
+.sdf-turmas .chip { font-size: 13px; padding: 4px 10px; min-height: 0; }
+.sdf-app.neutro { opacity: .75; }
+.selo.neutro { color: var(--texto-suave, #94A3B8); }
+
+/* Planos e aulas (25/11/2026) */
+.planos-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+.planos-campos label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.planos-campos select, .planos-campos input { min-height: 44px; }
+.chip.ativo { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+.plano-texto { white-space: pre-wrap; background: var(--card); border: 1px solid var(--borda); border-radius: 12px;
+  padding: 14px; font-family: inherit; font-size: 15px; line-height: 1.5; max-height: 70vh; overflow: auto; }
+.plano-texto { white-space: normal; }
+.plano-texto .plano-h { margin: 12px 0 6px; }
+.plano-texto p { margin: 4px 0; }
+.plano-texto .plano-item { padding-left: 12px; }
+.aluno-risco { padding: 8px 0; border-bottom: 1px solid var(--borda); }
+.aluno-risco .nome-aluno { font-weight: 600; }
+
+/* "Entrar em todos os sistemas" (25/11/2026): letras e botão grandes, para quem não é da área */
+.entrar-todos { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
+.entrar-todos .grande { font-size: 1.15rem; margin: 0 0 10px; }
+.botao.grande { min-height: 56px; font-size: 1.1rem; padding: 0 22px; }
+.entrar-todos ul { margin: 8px 0 0; padding-left: 20px; }
+.entrar-todos ul:empty { display: none; }
+p.meta.grande { font-size: 1.05rem; color: var(--texto); }
+p.meta.grande:empty { display: none; }
+
+/* Início em ordem (25/11/2026): o que fazer agora, o que falta, o que já está em dia */
+h2.faca-primeiro { color: var(--critico); }
+.lista.faca-primeiro:empty { display: none; }
+.lista.faca-primeiro h3 { font-size: 1.1rem; }
+.lista.faca-primeiro .acao { font-size: 1.05rem; font-weight: 600; }
+ul.em-dia { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+ul.em-dia:empty { display: none; }
+ul.em-dia li { background: var(--card); border: 1px solid var(--sucesso); color: var(--sucesso); border-radius: 999px; padding: 6px 14px; font-weight: 600; }
+
+/* Layout da Sala do Futuro no app todo (25/11/2026): cabeçalho de cada tela na faixa azul da Sala do Futuro, com o
+   login dos sistemas da tela em pílulas e um "Entrar" curto ao lado (antes: duas linhas grandes por sistema) */
+.faixa-tela { background: linear-gradient(90deg, #1E3A8A, #2563EB); color: #fff; border-radius: 14px;
+  padding: 14px 16px; margin: 0 0 14px; }
+.faixa-tela h1 { color: #fff; margin: 0; }
+.faixa-tela h1 .dica { color: rgba(255, 255, 255, .82); }
+.faixa-tela .selo-sistema { margin: 10px 0 0; gap: 8px 12px; }
+.faixa-tela .sistema-login { gap: 6px; }
+.faixa-tela .login { background: rgba(255, 255, 255, .14); color: #fff; font-size: 13px; padding: 4px 10px; }
+.faixa-tela .login.verde::before { color: #6EE7B7; }
+.faixa-tela .login.vermelho::before { color: #FCA5A5; }
+.faixa-tela .login.cinza::before { color: #CBD5E1; }
+.faixa-tela .botao.entrar { min-height: 36px; padding: 0 16px; background: #fff; color: #1E3A8A; border-color: #fff;
+  font-weight: 700; }
+.faixa-tela .erro { color: #FECACA; margin: 6px 0 0; }
+.faixa-tela .erro:empty { display: none; }
+/* Tópicos em cartões, como os "Aplicativos" da Sala do Futuro (25/11/2026): dois por linha na tela larga; o aberto
+   ocupa a largura toda para o conteúdo não ficar apertado */
+.topicos.grade-apps { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-items: start; gap: 10px; }
+.topicos.grade-apps > .topico { border-radius: 14px; }
+.topicos.grade-apps > .topico > summary { min-height: 84px; align-content: center; }
+.topicos.grade-apps > .topico[open] { grid-column: 1 / -1; }
+/* com o cabeçalho já na faixa azul, a faixa de dentro da Sala do Futuro vira cartão (sem duas faixas seguidas) */
+.sdf-faixa { background: var(--card); color: var(--texto); border: 1px solid var(--borda); }
+.sdf-faixa > span { color: var(--suave); }
+.sdf-turmas .chip { background: transparent; color: var(--texto); border-color: var(--borda); }
+/* listas de cartões no estilo dos Aplicativos da Sala do Futuro (EFAPE, Outros sistemas) */
+.lista.grade-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; align-items: start; }
+
+/* ===== Redesign 26/11/2026 (PLANO_UI_ORDOC.md): peças comuns ===== */
+/* Cartão padrão: cabeçalho, uma linha de dado vivo, ação */
+.cartao-modulo { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 16px;
+  display: grid; gap: 10px; align-content: start; }
+.cartao-modulo header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cartao-modulo .icone { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--primaria) 18%, transparent); font-size: 18px; flex: none; }
+.cartao-modulo h3 { margin: 0; font-size: 16px; font-weight: 600; flex: 1; }
+.cartao-modulo .dado-vivo { margin: 0; font-size: 14px; color: var(--suave); }
+.cartao-modulo footer { display: flex; gap: 8px; align-items: center; }
+.cartao-modulo footer .botao.primario { flex: 1; min-height: 44px; }
+.cartao-modulo footer .botao.site { min-height: 44px; min-width: 44px; padding: 0; }
+.cartao-modulo .erro:empty { display: none; }
+.grade-modulos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 360px) { .grade-modulos { grid-template-columns: 1fr; } }
+.selo-estado { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; border: 1px solid currentColor;
+  white-space: nowrap; } /* no A12 o selo quebrava em 2 linhas e saía do cartão; agora desce inteiro */
+.selo-estado.verde { color: var(--sucesso); }
+.selo-estado.amarelo { color: var(--alerta); }
+.selo-estado.vermelho { color: var(--critico); }
+.selo-estado.neutro { color: var(--suave); }
+/* "( ? )" */
+.ajuda { width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--borda);
+  background: transparent; color: var(--suave); font-weight: 700; flex: none; }
+.ajuda-texto { margin: 0; font-size: 14px; color: var(--texto); background: color-mix(in srgb, var(--primaria) 10%, transparent);
+  border-radius: 10px; padding: 10px 12px; grid-column: 1 / -1; }
+/* stepper */
+.etapas { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.etapa { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--borda); }
+.etapa-num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px;
+  border: 1px solid currentColor; }
+.etapa.feita { color: var(--sucesso); }
+.etapa.atual { color: #fff; background: var(--primaria); border-color: var(--primaria); }
+.etapa.futura { color: var(--suave); opacity: .7; }
+.etapa-seta { color: var(--suave); }
+/* pílula de estado */
+.pilula-estado { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.pilula-estado.verde { color: #6EE7B7; background: rgba(16, 185, 129, .15); }
+.pilula-estado.amarelo { color: #FCD34D; background: rgba(245, 158, 11, .15); }
+.pilula-estado.vermelho { color: #FCA5A5; background: rgba(239, 68, 68, .18); }
+/* no claro, as mesmas cores mais fortes (legíveis no fundo claro) */
+:root:not([data-tema="escuro"]):not([data-tema="alto-contraste"]) .pilula-estado.verde { color: #047857; }
+:root:not([data-tema="escuro"]):not([data-tema="alto-contraste"]) .pilula-estado.amarelo { color: #92400E; }
+:root:not([data-tema="escuro"]):not([data-tema="alto-contraste"]) .pilula-estado.vermelho { color: #B42318; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .pilula-estado.verde { color: #6EE7B7; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .pilula-estado.amarelo { color: #FCD34D; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .pilula-estado.vermelho { color: #FCA5A5; }
+}
+.botao-pilula { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; min-height: 48px; min-width: 48px;
+  display: inline-grid; place-items: center; }
+
+/* ===== Redesign fase 2 (26/11/2026): 5 pilares, barra de cima, pílula de tarefas sem flutuar ===== */
+.pilares { display: grid; gap: 4px; }
+.pilar { display: flex; align-items: center; gap: 10px; background: transparent; color: inherit; border: 0;
+  border-radius: 10px; padding: 12px; font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+.pilar:hover { background: rgba(255, 255, 255, .07); }
+.pilar.ativo { background: var(--primaria); color: #fff; font-weight: 600; }
+.pilar-icone { font-size: 20px; width: 26px; text-align: center; }
+.barra-cima { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.barra-cima .pedir { display: flex; gap: 6px; flex: 1 1 280px; margin: 0; }
+.barra-cima .pedir input { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--borda);
+  background: var(--card); color: var(--texto); padding: 0 14px; font: inherit; }
+.barra-cima .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.barra-cima .atualizar { min-height: 44px; min-width: 44px; font-size: 18px; }
+/* a pílula da tarefa minimizada fica no fluxo, logo abaixo da faixa: não cobre mais "Abrir original" */
+.pilulas { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+@media (max-width: 760px) {
+  .menu-botao { display: none; }
+  .lateral .menu-itens { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--lateral); padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--lateral-linha); }
+  .pilares { grid-template-columns: repeat(5, 1fr); gap: 2px; }
+  .pilar { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 11px; text-align: center; min-height: 56px; }
+  .pilar-icone { width: auto; }
+  .conteudo { padding-bottom: 84px; }
+  .barra-cima .chips { display: none; }
+}
+/* barra de cima numa linha só: pílula vira só o ícone em tela estreita; chips somem na tela baixa (estão na IA) */
+.barra-cima { flex-wrap: nowrap; }
+.barra-cima .pedir { flex: 1 1 auto; min-width: 0; }
+.pilula-estado { display: inline-flex; gap: 6px; align-items: center; }
+@media (max-width: 1100px) { .pilula-texto { display: none; } .pilula-estado { padding: 8px; } }
+@media (max-height: 520px), (max-width: 760px) { .barra-cima .chips { display: none; } }
+@media (min-height: 521px) and (min-width: 761px) { .barra-cima { flex-wrap: wrap; } .barra-cima .chips { order: 5; flex-basis: 100%; } }
+
+/* ===== Acessibilidade (v2, 26/11/2026): alto contraste, tamanho do texto, alvos de 48 px ===== */
+:root[data-tema="alto-contraste"] {
+  --fundo: #000000; --card: #000000; --borda: #FFFFFF; --texto: #FFFFFF; --suave: #FFFF66; --lateral: #000000;
+  --lateral-texto: #FFFFFF; --primaria: #FFD400; --sucesso: #00FF7F; --alerta: #FFD400; --critico: #FF6B6B;
+  --botao-fundo: #000000; --botao-borda: #FFFFFF; --botao-texto: #FFFFFF; --lateral-brilho: rgba(255,255,255,.15);
+  color-scheme: dark;
+}
+:root[data-tema="alto-contraste"] .botao.primario, :root[data-tema="alto-contraste"] .pilar.ativo,
+:root[data-tema="alto-contraste"] .etapa.atual, :root[data-tema="alto-contraste"] .menu-item.ativo { color: #000; }
+:root[data-tema="alto-contraste"] .faixa-tela { background: #000; border: 2px solid #FFF; }
+:root[data-tema="alto-contraste"] .cartao-modulo, :root[data-tema="alto-contraste"] .topico,
+:root[data-tema="alto-contraste"] .item { border-width: 2px; }
+:root[data-fonte="115"] { zoom: 1.15; }
+:root[data-fonte="130"] { zoom: 1.3; }
+button, .chip, .botao, summary, input[type="text"], select { min-height: 48px; }
+.botao, .chip { min-width: 48px; }
+.ajuda { width: 48px; height: 48px; font-size: 18px; }
+.aparencia { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 0 0 12px; padding: 12px 14px;
+  background: var(--card); border: 1px solid var(--borda); border-radius: 14px; }
+.aparencia .grupo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.aparencia .rotulo { font-weight: 600; margin-right: 4px; }
+.aparencia .chip.ativo { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+:root[data-tema="alto-contraste"] .aparencia .chip.ativo { color: #000; }
+.barra-cima .aa { min-width: 48px; font-weight: 700; }
+/* texto Grande/Extra grande: a barra de cima quebra a linha em vez de pôr a pílula por cima do "Pedir" (A12, 26/11) */
+.barra-cima { flex-wrap: wrap; }
+.barra-cima .pedir { flex: 1 1 220px; }
+.barra-cima .pilula-estado { flex: none; }
+/* número de pendência no pilar (sistemas pedindo para entrar) e o 🎙️ da barra de cima (fase 2 da v2) */
+.pilar { position: relative; }
+.pilar-num { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; display: grid;
+  place-items: center; background: var(--critico); color: #fff; font-size: 12px; font-weight: 700; }
+@media (max-width: 760px) { .pilar-num { position: absolute; top: 2px; right: 18%; margin: 0; } }
+.barra-cima .pedir .botao.falar { min-width: 48px; padding: 0 10px; font-size: 18px; }
+.barra-cima + .erro:empty, .barra-cima .erro:empty { display: none; }
+.marca { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* o 🎙️ espremia o "Pedir" no A12: os botões do formulário não encolhem, só a caixa de texto */
+.barra-cima .pedir > button { flex: none; }
+.barra-cima .pedir input { min-width: 0; }
+/* aviso do 🎙️ numa linha própria embaixo da barra, em tom de dica (não empurra os botões) */
+.barra-cima > .erro { flex-basis: 100%; order: 9; margin: 0; color: var(--suave); font-size: 14px; }
+/* em pé (A12, 360 px): caixa + 🎙️ + Pedir numa linha inteira; pílula, Aa e ↻ alinhados à direita na de baixo */
+@media (max-width: 760px) {
+  .barra-cima { justify-content: flex-end; }
+  .barra-cima .pedir { flex: 1 1 100%; }
+}
+/* Hoje (v2, fase 3): faixa com login e atalhos; "Seu próximo passo (1 de N)" num cartão com um botão */
+.faixa-hoje { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+.faixa-hoje .entrar-todos { margin: 0 0 12px; }
+.faixa-hoje .atalhos-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+.faixa-hoje .ajuda-texto { flex-basis: 100%; }
+.proximo-passo { background: var(--card); border: 2px solid var(--primaria); border-radius: 16px; padding: 16px; margin: 16px 0;
+  display: grid; gap: 12px; }
+.proximo-passo h2 { margin: 0; font-size: 18px; }
+.proximo-passo article { margin: 0; }
+.proximo-passo .passo-setas { display: flex; gap: 8px; justify-content: space-between; }
+/* dentro da faixa de Hoje o "Entrar em todos" não é outro cartão (no A12 ficava cartão dentro de cartão) */
+.faixa-hoje .entrar-todos { background: none; border: 0; padding: 0; box-shadow: none; }
+/* abas do pilar (fase 4): uma linha que rola de lado no celular, sem quebrar */
+.abas { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin: -4px 0 12px; scrollbar-width: none; }
+.abas::-webkit-scrollbar { display: none; }
+.aba { flex: none; white-space: nowrap; border-radius: 99px; border: 1px solid var(--borda); background: var(--card);
+  color: var(--texto); padding: 0 16px; font-weight: 600; }
+.aba.ativa { background: var(--primaria); border-color: var(--primaria); color: #fff; }
+/* fase 4: a faixa de tarefas fica no fluxo (não cobre o Diário ao rolar; já recolhe pelo botão); setas do Diário com
+   48 px; selo de privacidade do Corrigir */
+.tarefas { position: static; }
+button.passo { min-width: 48px; min-height: 48px; }
+.selo-privacidade { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--sucesso); color: var(--texto); background: color-mix(in srgb, var(--sucesso) 10%, transparent); font-size: 14px; }
+/* central de documentos (fase 5): um cartão com as 3 etapas */
+.central-docs { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; margin-bottom: 16px;
+  display: grid; gap: 10px; }
+.central-docs h3 { margin: 4px 0 0; font-size: 16px; }
+.central-docs .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.central-docs .chip.ativo { background: var(--primaria); border-color: var(--primaria); color: #fff; }
+/* busca dos portais (fase 7) */
+.busca-portais { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--borda); background: var(--card);
+  color: var(--texto); padding: 0 14px; font: inherit; margin: 8px 0 4px; }
+/* Diagnóstico (fase 7): frase humana com cor + ícone + texto */
+.resumo-diag { font-size: 17px; font-weight: 600; padding: 12px 14px; border-radius: 12px; border: 1px solid currentColor; margin: 0 0 12px; }
+.resumo-diag.verde { color: var(--sucesso); }
+.resumo-diag.amarelo { color: var(--alerta); }
+.resumo-diag.vermelho { color: var(--critico); }
+.resumo-diag.neutro { color: var(--suave); }
+/* Auditoria de alvos (fase 8, 26/11/2026): regras mais específicas deixavam botões e campos com 36 a 44 px, abaixo
+   dos 48 px do plano v2. Este bloco vem por último e sobe todos para 48 px (os ícones decorativos ficam como estão). */
+.tela-diario .chip, button.passo, details > summary, .cf, .nota, .sdf-acoes button,
+.planos-campos select, .planos-campos input, .faixa-tela .botao.entrar,
+.cartao-modulo footer .botao.primario, .cartao-modulo footer .botao.site,
+.barra-cima .pedir input, .barra-cima .atualizar,
+.campo-preencher input, .campo-preencher textarea, .campo-data input, input[type="date"], input[type="url"], input[type="search"] {
+  min-height: 48px; }
+.nota, .cartao-modulo footer .botao.site, .barra-cima .atualizar, button.passo { min-width: 48px; }
+.nota { width: 48px; height: 48px; }
+/* caixas de marcar: 24 px (WCAG 2.5.8) e o rótulo inteiro continua sendo o alvo */
+.acoes-aula h4 input, .decisao .incluir input, input[type="checkbox"] { width: 24px; height: 24px; }
+/* aviso da etapa 3 do Painel do aluno (fase 5) */
+.aviso-etapa { display: block; color: var(--alerta); font-weight: 600; margin: 4px 0; }
+/* Univo em Ajustes */
+.cartao-univo { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; margin-bottom: 16px; display: grid; gap: 8px; }
+.cartao-univo p { margin: 0; }
+.cartao-univo .mono:empty { display: none; }
+
+/* Canva Educação (26/11/2026): grade de recursos com alvo de toque >= 48 px e 8 px entre eles */
+.grade-canva { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0 16px; }
+.grade-canva .recurso-canva { min-height: 56px; text-align: left; justify-content: flex-start; }
+.tela-canva .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tela-canva .acoes .botao { min-height: 48px; }
+
+/* Conversas da IA (fase 1 do Estúdio, 27/11/2026): gaveta no celular, coluna fixa no PC */
+.ia-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ia-principal { min-width: 0; }
+.conversas-abrir { justify-self: start; min-height: 48px; }
+.conversas { display: none; background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 12px; }
+/* gaveta sem rolagem própria: no A12 deitado (360 px de altura) a caixa rolando dentro da página confundia */
+.conversas.aberta { display: flex; flex-direction: column; gap: 8px; }
+.conversa-item { font: inherit; color: inherit; text-align: left; background: transparent; cursor: pointer;
+  border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; min-height: 48px; display: grid; gap: 2px; }
+.conversa-item strong { font-weight: 600; overflow-wrap: anywhere; }
+.conversa-item.atual { border-color: var(--primaria); border-width: 2px; }
+.botao.canva { border-color: var(--destaque); }
+@media (min-width: 1000px) {
+  .ia-layout { grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
+  .conversas-abrir { display: none; }
+  .conversas { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 8px;
+    max-height: calc(100vh - 120px); overflow-y: auto; }
+}
+
+/* Estúdio Ordoc (fase 2, 27/11/2026): estilo do documento (recolhido) e o "Ficou bom?" de 1 toque */
+.estudio { margin: 4px 0 10px; }
+.estudio > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600;
+                     color: var(--primaria); }
+.estudio-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.estudio .chip, .ficou-bom .chip { min-height: 48px; }
+.ficou-bom { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px;
+             padding: 8px 10px; border: 1px dashed var(--destaque); border-radius: 12px; }
+
+/* Estúdio fase 4 (27/11/2026): Minha conta do Canva (só no PC) */
+.conta-canva { margin: 12px 0; }
+.lista-designs { list-style: none; padding: 0; margin: 6px 0; }
+.lista-designs li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 48px;
+                    border-bottom: 1px solid var(--borda); padding: 4px 0; }
+.lista-designs li span { flex: 1 1 12rem; }
+.passos-chave { margin: 6px 0 6px 1.2rem; }
+.conta-canva input[type=password] { min-height: 48px; flex: 1 1 14rem; font-size: 1rem; padding: 0 10px; }
+/* 27/11/2026: deitado (A12 ~1000 px de conteúdo) e no PC as abas quebram em linhas: a "Canva Educação" e a
+   "OneDrive da escola" ficavam escondidas no fim da faixa (1 rolagem de lado). Em pé continua rolando de lado. */
+@media (min-width: 700px) {
+  .abas { flex-wrap: wrap; overflow-x: visible; }
+}
+/* 27/11/2026: barra da IA opcional (Esconder / 🤖 Pedir ao Ordoc) e atalhos da tela aberta */
+.barra-cima .esconder-ia { min-height: 48px; }
+.barra-cima.recolhida .mostrar-ia { min-height: 48px; }
+.barra-cima .sobre-tela { align-self: center; font-weight: 600; }
+/* 27/11/2026: os atalhos DA TELA são a função da barra (antes sumiam em tela baixa): numa linha só que rola de lado
+   em tela baixa ou estreita; a barra inteira recolhe pelo "▴ Esconder" */
+@media (max-height: 520px), (max-width: 760px) {
+  .barra-cima { flex-wrap: wrap; }
+  .barra-cima .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; order: 5;
+                       flex-basis: 100%; }
+  .barra-cima .chips::-webkit-scrollbar { display: none; }
+  .barra-cima .chips .chip, .barra-cima .chips .sobre-tela { flex: none; white-space: nowrap; }
+}
+
+/* fase 2 da IA em toda tela (27/11/2026): atalho que roda a acao da propria tela (cor + icone + texto) */
+.barra-cima .chips .chip.acao-tela { background: var(--primaria); color: #fff; border-color: var(--primaria); font-weight: 600; }
+
+/* fase 3: preencher cadastro com o Ordoc (27/11/2026) */
+.preencher-form .campos-form, .meus-dados .grade-dados { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 12px; margin: 10px 0; }
+.campo-dado { display: flex; flex-direction: column; gap: 4px; }
+.campo-dado input, .campo-dado select { min-height: 48px; }
+.campo-dado.falta span::after { content: " (falta)"; color: var(--alerta); font-weight: 600; }
+.falta-responder textarea { width: 100%; min-height: 72px; }
+
+/* painel "Univo-Ordoc" ao lado da página do formulário (27/11/2026): a página encolhe no Kotlin e o painel ocupa o resto */
+.painel-lateral { position: fixed; z-index: 60; background: var(--fundo); overflow-y: auto; padding: 8px; box-sizing: border-box; }
+@media (orientation: landscape) { .painel-lateral { top: 0; right: 0; bottom: 0; width: max(42vw, 320px); border-left: 3px solid var(--primaria); } }
+@media (orientation: portrait) { .painel-lateral { left: 0; right: 0; bottom: 0; height: 50vh; border-top: 3px solid var(--primaria); } }
+.painel-lateral .preencher-form .campos-form { grid-template-columns: 1fr; }
+.cabeca-lateral { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: -8px; background: var(--fundo); padding: 4px 0; z-index: 1; }
+.cabeca-lateral .estado-ia { flex: 1; font-weight: 600; color: var(--destaque); }
+.chat-lateral .mensagens { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.chat-lateral .msg-voce { align-self: flex-end; background: var(--primaria); color: #fff; padding: 6px 10px; border-radius: 12px 12px 2px 12px; max-width: 90%; }
+.chat-lateral .msg-ia { align-self: flex-start; background: var(--card); border: 1px solid var(--borda); padding: 6px 10px; border-radius: 12px 12px 12px 2px; max-width: 95%; white-space: pre-wrap; }
+.chat-lateral .pedir { display: flex; gap: 6px; }
+.chat-lateral .pedir input { flex: 1; min-height: 48px; }
+
+/* Ajudante passo a passo (27/11/2026): uma pergunta por vez, letras e alvos grandes, para quem não mexe com tecnologia */
+.assistente { display: flex; flex-direction: column; gap: 10px; font-size: 1.05rem; }
+.assistente .cabeca-lateral .botao { min-height: 48px; min-width: 48px; }
+.assistente .fala-ia { margin: 0; background: var(--card); border: 1px solid var(--borda); border-left: 4px solid var(--destaque);
+  padding: 10px 12px; border-radius: 4px 14px 14px 14px; line-height: 1.45; }
+.assistente .fala-ia.destaque { border-left-color: var(--primaria); font-weight: 600; }
+.assistente .botao.grande { min-height: 56px; font-size: 1.1rem; width: 100%; }
+.assistente .pergunta-grande { font-size: 1.25rem; font-weight: 700; margin: 4px 0 0; line-height: 1.35; }
+.assistente .obrigatoria { font-size: .85rem; font-weight: 600; color: var(--alerta); }
+.assistente .progresso { width: 100%; height: 10px; accent-color: var(--destaque); }
+.assistente .resposta-grande { font-size: 1.15rem; min-height: 56px; padding: 8px 12px; width: 100%; box-sizing: border-box;
+  border: 2px solid var(--borda); border-radius: 10px; background: var(--card); color: var(--texto); }
+.assistente .resposta-grande:focus { border-color: var(--primaria); outline: 3px solid color-mix(in srgb, var(--primaria) 30%, transparent); }
+.assistente .opcoes-grandes { display: flex; flex-direction: column; gap: 8px; }
+.assistente .opcao-grande { min-height: 52px; font-size: 1.1rem; text-align: left; padding: 8px 14px; border-radius: 10px;
+  border: 2px solid var(--borda); background: var(--card); color: var(--texto); cursor: pointer; }
+.assistente .opcao-grande.marcada { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 16%, var(--card)); font-weight: 700; }
+.assistente .navegar { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: stretch; }
+.assistente .navegar .botao { min-height: 56px; }
+.assistente .navegar .botao.grande { width: auto; }
+.assistente .revisao { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.assistente .revisao li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; background: var(--card);
+  border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px; }
+.assistente .revisao li.falta { border-color: var(--alerta); }
+.assistente .revisao .rev-pergunta { grid-column: 1; font-size: .9rem; color: var(--suave); }
+.assistente .revisao .rev-resposta { grid-column: 1; font-weight: 600; overflow-wrap: anywhere; }
+.assistente .revisao .botao { grid-column: 2; grid-row: 1 / span 2; min-height: 48px; min-width: 48px; }
+.assistente .aviso-amarelo { margin: 0; padding: 8px 10px; border-radius: 8px; border: 2px solid var(--alerta);
+  background: color-mix(in srgb, var(--alerta) 14%, var(--card)); }
+.assistente .link-chat { align-self: flex-start; min-height: 48px; }
+/* cabeçalho numa linha só (no A12 deitado o painel tem ~360 px de altura: o cabeçalho de 2-3 linhas escondia a pergunta) */
+.assistente .cabeca-lateral { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; }
+.assistente .titulo-lateral { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.assistente .titulo-lateral strong { font-size: 1.05rem; white-space: nowrap; }
+.assistente .titulo-lateral .estado-ia { font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.assistente .cabeca-lateral .botao { padding: 4px 10px; }
+
+/* Chamadas que faltam (28/11/2026): uma turma por vez, a chamada já aberta; modos rápidos e a foto do caderno */
+.chamadas-faltam { border-left: 5px solid var(--alerta); }
+.chamadas-faltam h3 { margin: 0 0 4px; }
+.grupos-chamada { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.grupo-chamada { border: 1px solid var(--borda); border-radius: 12px; padding: 10px; background: var(--card); }
+.grupo-chamada.aberto { border-color: var(--primaria); }
+.grupo-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.grupo-cab > div { flex: 1 1 220px; line-height: 1.4; }
+.grupo-cab .botao { min-height: 48px; }
+.prazo { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: .85rem;
+  background: color-mix(in srgb, var(--alerta) 18%, var(--card)); }
+.prazo.urgente { background: color-mix(in srgb, var(--critico) 20%, var(--card)); font-weight: 700; }
+.modo-chamada .modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.modo-chamada .botao.grande { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 8px 12px; text-align: center; height: auto; min-height: 64px; cursor: pointer; }
+.modo-chamada .botao.grande small { font-size: .82rem; font-weight: 400; opacity: .85; }
+.oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+/* a foto fica presa no alto enquanto a lista rola: dá para marcar olhando o caderno */
+.foto-caderno { position: sticky; top: 0; z-index: 2; margin: 8px 0 0; background: var(--fundo); padding: 4px 0; }
+.foto-caderno img { display: block; width: 100%; max-height: 34vh; object-fit: contain; border-radius: 8px;
+  border: 1px solid var(--borda); background: #000; touch-action: pinch-zoom; }
+.foto-caderno.grande img { max-height: 78vh; }
+.foto-caderno figcaption { margin-top: 4px; }
+.colar-lista { display: grid; gap: 8px; margin-top: 8px; padding: 10px; border: 1px dashed var(--borda); border-radius: 10px; }
+.colar-lista textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; min-height: 110px; }
+
+/* 28/11/2026: de qual aula do escopo o registro fala (substitui as setas Semana/Aula, que viravam cartões enormes
+   porque .passos/.passo também são do guia de passos) */
+.conteudo-escopo { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--card); }
+.conteudo-escopo p { margin: 0 0 6px; }
+.conteudo-escopo .chips { margin: 0; }
+.seta-dia { font: inherit; font-size: 18px; min-width: 48px; min-height: 48px; border-radius: 12px; border: 1px solid var(--borda);
+  background: var(--card); color: inherit; cursor: pointer; }
+
+/* 28/11/2026: selo da chamada já feita no Diário (a SED deixa branca só com a chamada) */
+.selo-feita { justify-self: start; font-size: .8rem; padding: 2px 8px; border-radius: 99px; background: rgba(16,185,129,.15); color: var(--sucesso, #10B981);
+  border: 1px solid var(--sucesso, #10B981); white-space: nowrap; }
+.feita { color: var(--sucesso, #10B981); font-weight: 600; margin: 4px 0; }
+
+/* 28/11/2026: requisitos de cada aula (vermelho → verde), o "Enviar" junto e a prévia com o Sim no mesmo lugar */
+.lancar { margin-top: 8px; display: grid; gap: 8px; }
+.requisitos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.requisitos li { padding: 6px 10px; border-radius: 10px; border: 1px solid; font-size: .95rem; }
+.requisitos li.ok { color: #0F7A55; background: rgba(16,185,129,.10); border-color: rgba(16,185,129,.45); }
+.requisitos li.falta { color: #B42318; background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.45); }
+.falta-texto { color: #B42318; font-weight: 600; margin: 0; }
+.previa { border: 2px solid var(--primaria); border-radius: 12px; padding: 10px 12px; background: var(--card); }
+.previa ul { margin: 6px 0; padding-left: 1.2rem; }
+.lancar-dia { margin-top: 16px; border: 2px solid var(--primaria); }
+.situacao .parar { margin-left: 6px; border-color: #B42318; color: #B42318; font-weight: 600; min-height: 48px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .requisitos li.ok { color: #6EE7B7; }
+  :root:not([data-tema="claro"]) .requisitos li.falta, :root:not([data-tema="claro"]) .falta-texto { color: #FCA5A5; }
+}
+:root[data-tema="escuro"] .requisitos li.ok { color: #6EE7B7; }
+:root[data-tema="escuro"] .requisitos li.falta, :root[data-tema="escuro"] .falta-texto { color: #FCA5A5; }
+
+/* revisão 28/11: contraste das cores novas em cada tema (o verde/vermelho claros servem só no escuro) */
+.selo-feita, .feita { color: #047857; }
+.selo-feita { border-color: #047857; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .selo-feita,
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .feita { color: #6EE7B7; border-color: #6EE7B7; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .situacao .parar { color: #FCA5A5; border-color: #FCA5A5; }
+}
+:root[data-tema="escuro"] .selo-feita, :root[data-tema="escuro"] .feita { color: #6EE7B7; border-color: #6EE7B7; }
+:root[data-tema="escuro"] .situacao .parar { color: #FCA5A5; border-color: #FCA5A5; }
+:root[data-tema="alto-contraste"] .requisitos li.ok, :root[data-tema="alto-contraste"] .selo-feita,
+:root[data-tema="alto-contraste"] .feita { color: var(--sucesso); border-color: var(--sucesso); background: transparent; }
+:root[data-tema="alto-contraste"] .requisitos li.falta, :root[data-tema="alto-contraste"] .falta-texto,
+:root[data-tema="alto-contraste"] .situacao .parar { color: var(--critico); border-color: var(--critico); background: transparent; }
+
+/* 28/11/2026 (Rafael): o PRÓPRIO campo do requisito tem moldura e letras vermelhas enquanto falta e verdes quando
+   cumprido (chamada, registro, cada aula na lista do dia, o botão "Fazer a chamada aqui") */
+.campo-req { border: 2px solid var(--borda); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.campo-req h4 { margin: 2px 0 6px; }
+.campo-req > summary { font-weight: 600; }
+.req-falta { border-color: #DC2626 !important; color: #B42318 !important; background: rgba(239,68,68,.07); }
+.req-ok { border-color: #059669 !important; color: #047857 !important; background: rgba(16,185,129,.08); }
+.botao.req-falta, .botao.req-ok { border-width: 2px; font-weight: 600; }
+.campo-req.req-falta .botao, .campo-req.req-falta .chip, .campo-req.req-ok .botao, .campo-req.req-ok .chip,
+.campo-req.req-falta summary, .campo-req.req-ok summary { color: inherit; border-color: currentColor; }
+.lista-req { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.lista-req .campo-req { margin: 0; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .req-falta { color: #FCA5A5 !important; border-color: #F87171 !important; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .req-ok { color: #6EE7B7 !important; border-color: #34D399 !important; }
+}
+:root[data-tema="escuro"] .req-falta { color: #FCA5A5 !important; border-color: #F87171 !important; }
+:root[data-tema="escuro"] .req-ok { color: #6EE7B7 !important; border-color: #34D399 !important; }
+:root[data-tema="alto-contraste"] .req-falta { color: var(--critico) !important; border-color: var(--critico) !important; background: transparent; }
+:root[data-tema="alto-contraste"] .req-ok { color: var(--sucesso) !important; border-color: var(--sucesso) !important; background: transparent; }
+
+/* 28/11/2026: os jeitos rápidos logo acima da lista de C/F */
+.marcar-rapido { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.marcar-rapido .botao { margin: 0; min-height: 56px; display: grid; gap: 2px; text-align: center; font-weight: 600; }
+.marcar-rapido small { font-weight: 400; font-size: 12px; opacity: .85; }
+
+/* editor da foto do caderno (tela inteira por cima; o toque desenha em vez de rolar) */
+.editor-foto { position: fixed; inset: 0; z-index: 200; background: var(--fundo); display: flex; flex-direction: column;
+  gap: 6px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); overflow: auto; }
+.editor-barra, .editor-acoes, .editor-legenda { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.editor-barra .botao, .editor-acoes .botao { margin: 0; min-height: 48px; }
+.editor-barra .botao.sel { border: 2px solid var(--primaria); font-weight: 700; }
+.editor-tela { width: 100%; height: 58vh; flex: none; background: #111; border-radius: 10px; touch-action: none; }
+.editor-explica { margin: 0; font-weight: 600; }
+.editor-aviso { margin: 0; font-weight: 600; color: var(--primaria); }
+@media (orientation: landscape) and (max-height: 760px) { .editor-tela { height: 52vh; } }
+
+/* 28/11/2026: saída para a aula "feita" que continua branca (chamada não salva de verdade) */
+.ajuda-por-cima { margin-top: 6px; }
+.ajuda-por-cima summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.ajuda-por-cima .chips .botao { margin: 0; min-height: 48px; }
+
+/* 28/11/2026: Tarefa SP pelo que o Diário mostrou */
+.tarefa-sp { margin: 6px 0; display: grid; gap: 6px; }
+.tarefa-sp select { min-height: 48px; max-width: 100%; font-size: 15px; }
+
+/* 28/11/2026: a cor da SED em cada aula (cor + ícone + texto), para não precisar abrir a SED */
+.selo-sed { display: grid; gap: 1px; justify-self: start; padding: 3px 10px; border-radius: 10px; font-size: 13px;
+  font-weight: 700; border: 2px solid currentColor; background: var(--card); }
+.selo-sed small { font-weight: 500; font-size: 12px; }
+.selo-sed.grande { margin: 0 0 8px; font-size: 15px; padding: 6px 12px; }
+.selo-sed.grande small { font-size: 13px; }
+.sed-verde { color: #047857; }
+.sed-amarelo { color: #B45309; }
+.sed-vermelho { color: #B91C1C; }
+.sed-branco { color: #475569; border-style: dashed; }
+.sed-cinza { color: #64748B; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .sed-verde { color: #6EE7B7; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .sed-amarelo { color: #FCD34D; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .sed-vermelho { color: #FCA5A5; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .sed-branco { color: #E2E8F0; }
+  :root:not([data-tema="claro"]):not([data-tema="alto-contraste"]) .sed-cinza { color: #94A3B8; }
+}
+:root[data-tema="escuro"] .sed-verde { color: #6EE7B7; }
+:root[data-tema="escuro"] .sed-amarelo { color: #FCD34D; }
+:root[data-tema="escuro"] .sed-vermelho { color: #FCA5A5; }
+:root[data-tema="escuro"] .sed-branco { color: #E2E8F0; }
+:root[data-tema="escuro"] .sed-cinza { color: #94A3B8; }
+.resumo-sed { margin: 6px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--borda); background: var(--card); }
+.resumo-sed small { color: var(--suave); }
+.resumo-sed.tudo-verde { border: 2px solid #10B981; }
+
+/* 28/11/2026: a prévia diz em cima que falta o Sim (o botão ficava abaixo da dobra com o celular deitado) */
+.falta-sim { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; border: 2px solid #F59E0B; font-weight: 700; }
+
+/* 28/11/2026: andamento vermelho -> amarelo -> verde, na faixa e nos balões */
+.anel-tarefa { width: 46px; height: 46px; }
+.anel-tarefa > span { width: 36px; height: 36px; font-size: 11px; font-weight: 700; }
+/* nada vaza do círculo (29/11/2026: "quase… ainda lendo" saía para fora do anel) */
+.anel-tarefa > span { overflow: hidden; white-space: nowrap; letter-spacing: -0.02em; }
+progress.barra-tarefa { width: 100%; height: 10px; border: 0; border-radius: 99px; background: var(--borda); overflow: hidden; }
+progress.barra-tarefa::-webkit-progress-bar { background: var(--borda); border-radius: 99px; }
+progress.barra-tarefa.prog-vermelha::-webkit-progress-value { background: #EF4444; border-radius: 99px; }
+progress.barra-tarefa.prog-amarela::-webkit-progress-value { background: #F59E0B; border-radius: 99px; }
+progress.barra-tarefa.prog-verde::-webkit-progress-value { background: #10B981; border-radius: 99px; }
+progress.barra-tarefa.prog-vermelha { accent-color: #EF4444; }
+progress.barra-tarefa.prog-amarela { accent-color: #F59E0B; }
+progress.barra-tarefa.prog-verde { accent-color: #10B981; }
+
+/* 28/11/2026: só o essencial à vista; o resto em "Mais opções" */
+.acoes-aula .lancar .requisitos { display: none; }
+.mais-opcoes { margin-top: 10px; border-top: 1px solid var(--borda); padding-top: 6px; }
+.mais-opcoes > summary { min-height: 48px; display: flex; align-items: center; color: var(--suave); cursor: pointer; }
+
+.resumo-sed.lendo { border-style: dashed; color: var(--suave); }
+
+/* 29/11/2026 (print do Rafael, A12 deitado, 01:06): a caixa do pedido encolhia a 0 (virava um "botão vazio") e o
+   "▴ Esconder" vazava por cima da pílula verde, porque o formulário podia ficar menor que os botões dele. Agora a
+   caixa tem largura mínima, o formulário nunca fica menor que o conteúdo e o que não cabe desce para a linha de baixo. */
+.barra-cima .pedir { min-width: min-content; }
+.barra-cima .pedir input { min-width: 120px; }
+.barra-cima .botao-pilula, .barra-cima .aa, .barra-cima .atualizar { flex: none; }

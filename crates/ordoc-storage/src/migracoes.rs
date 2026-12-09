@@ -22,20 +22,131 @@ pub(crate) struct Migracao {
 }
 
 /// Versão do esquema que este código conhece.
-pub const VERSAO_ESQUEMA: u32 = 1;
+pub const VERSAO_ESQUEMA: u32 = 6;
 
-pub(crate) const MIGRACOES: &[Migracao] = &[Migracao {
-    versao: 1,
-    nome: "esquema_inicial",
-    sql: ESQUEMA_V1,
-}];
+pub(crate) const MIGRACOES: &[Migracao] = &[
+    Migracao {
+        versao: 1,
+        nome: "esquema_inicial",
+        sql: ESQUEMA_V1,
+    },
+    Migracao {
+        versao: 2,
+        nome: "pares_p2p",
+        sql: ESQUEMA_V2_P2P,
+    },
+    Migracao {
+        versao: 3,
+        nome: "pares_p2p_epoca",
+        sql: ESQUEMA_V3_EPOCA,
+    },
+    Migracao {
+        versao: 4,
+        nome: "p2p_repasse",
+        sql: ESQUEMA_V4_REPASSE,
+    },
+    Migracao {
+        versao: 5,
+        nome: "p2p_repasse_versao_local",
+        sql: ESQUEMA_V5_VERSAO_LOCAL,
+    },
+    Migracao {
+        versao: 6,
+        nome: "frequencia_lida",
+        sql: ESQUEMA_V6_FREQUENCIA_LIDA,
+    },
+];
+
+// v6 (20/11/2026, tela Notas e frequência): a chamada de cada aula como o Diário mostrou, só com os NÚMEROS que
+// faltaram (nada de nome nem RA). Uma linha por aula; ler de novo troca.
+const ESQUEMA_V6_FREQUENCIA_LIDA: &str = r#"
+CREATE TABLE IF NOT EXISTS frequencia_lida (
+    turma TEXT NOT NULL CHECK (length(turma) BETWEEN 1 AND 120),
+    disciplina TEXT NOT NULL CHECK (length(disciplina) <= 160),
+    data TEXT NOT NULL CHECK (length(data) = 10),
+    horario TEXT NOT NULL CHECK (length(horario) = 5),
+    alunos INTEGER NOT NULL CHECK (alunos BETWEEN 1 AND 120),
+    faltas TEXT NOT NULL CHECK (json_valid(faltas)),
+    lido_em INTEGER NOT NULL,
+    PRIMARY KEY (turma, disciplina, data, horario)
+) STRICT;
+"#;
+
+// v5 (19/11/2026, revisão do repasse): a versão do item NESTE aparelho logo depois do último repasse recebido. Se o
+// item daqui subiu de versão depois disso, o professor o mudou aqui (no PC): o repasse do celular não o sobrescreve
+// (conflito, a versão daqui fica).
+const ESQUEMA_V5_VERSAO_LOCAL: &str = r#"
+ALTER TABLE p2p_repasse ADD COLUMN versao_local INTEGER NOT NULL DEFAULT 0;
+"#;
+
+// v4 (19/11/2026): repasse da Outbox pelo canal P2P (o celular passa ao PC a fila feita offline). Guarda, por par e
+// por chave, a última versão recebida (`criado_remoto` + `versao_remota`, comparadas nessa ordem): um reenvio de
+// versão velha (confirmação perdida, reconexão) não sobrescreve a nova, e um item recriado no celular depois de
+// limpo (novo `criado_remoto`) passa. Sem FK: despareado, as linhas somem com `remover_par`.
+const ESQUEMA_V4_REPASSE: &str = r#"
+CREATE TABLE IF NOT EXISTS p2p_repasse (
+    device_id          TEXT    NOT NULL CHECK (length(device_id) = 32),
+    chave_idempotencia TEXT    NOT NULL CHECK (length(chave_idempotencia) > 0),
+    criado_remoto      INTEGER NOT NULL,
+    versao_remota      INTEGER NOT NULL CHECK (versao_remota >= 1),
+    recebido_em        INTEGER NOT NULL,
+    PRIMARY KEY (device_id, chave_idempotencia)
+) STRICT;
+"#;
+
+// v3 (19/11/2026, revisão de segurança do canal): cada pareamento ganha uma `epoca` (16 bytes em hexadecimal,
+// sorteada pelos dois aparelhos no pareamento com compromisso). Ela entra no AAD de todo quadro: quadro de um
+// pareamento antigo não abre, e parear de novo (banco recriado, despareou e pareou) recomeça os números sem abrir
+// brecha de replay. As tabelas da v2 são recriadas porque nunca guardaram nada (o app ainda não tem a tela de
+// pareamento); `p2p_seq` agora só aceita linha de um par que existe, com a mesma época.
+const ESQUEMA_V3_EPOCA: &str = r#"
+DROP TABLE IF EXISTS p2p_seq;
+DROP TABLE IF EXISTS pares_confiaveis;
+
+CREATE TABLE pares_confiaveis (
+    device_id     TEXT    NOT NULL PRIMARY KEY CHECK (length(device_id) = 32),
+    chave_publica BLOB    NOT NULL CHECK (length(chave_publica) = 32),
+    nome          TEXT    NOT NULL CHECK (length(nome) BETWEEN 1 AND 40),
+    pareado_em    INTEGER NOT NULL,
+    epoca         TEXT    NOT NULL CHECK (length(epoca) = 32)
+) STRICT;
+
+CREATE TABLE p2p_seq (
+    device_id  TEXT    NOT NULL,
+    direcao    TEXT    NOT NULL CHECK (direcao IN ('enviado', 'recebido')),
+    ultimo_seq INTEGER NOT NULL CHECK (ultimo_seq >= 0),
+    PRIMARY KEY (device_id, direcao)
+) STRICT;
+"#;
+
+// v2 (19/11/2026): o canal P2P PC <-> Android (`ordoc-sync::p2p`, documentação interna c.5 e d.9).
+// - `pares_confiaveis`: só entra depois de o professor conferir o código de 6 dígitos nos dois aparelhos. O
+//   `device_id` é derivado da própria chave pública (ninguém usa o id de outro aparelho sem a chave dele).
+// - `p2p_seq`: o último número de quadro enviado e recebido por par (anti-replay; sobe só, nunca volta).
+const ESQUEMA_V2_P2P: &str = r#"
+CREATE TABLE IF NOT EXISTS pares_confiaveis (
+    device_id     TEXT    NOT NULL PRIMARY KEY CHECK (length(device_id) = 32),
+    chave_publica BLOB    NOT NULL CHECK (length(chave_publica) = 32),
+    nome          TEXT    NOT NULL CHECK (length(nome) BETWEEN 1 AND 40),
+    pareado_em    INTEGER NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS p2p_seq (
+    device_id  TEXT    NOT NULL,
+    direcao    TEXT    NOT NULL CHECK (direcao IN ('enviado', 'recebido')),
+    ultimo_seq INTEGER NOT NULL CHECK (ultimo_seq >= 0),
+    PRIMARY KEY (device_id, direcao)
+) STRICT;
+"#;
 
 // Sem chave estrangeira entre dados IMPORTADOS (matrículas, aulas, frequências, entregas): a
 // plataforma pode mandar um registro cujo "pai" não veio (aluno transferido, coleta parcial) e, como
 // o lote é tudo ou nada e o cursor só anda no commit, uma FK travaria a sincronização diferencial
 // para sempre. O órfão é guardado (regra 4) e fica fora das contas até o pai chegar. A integridade
 // do que o professor cria (`registrar_chamada`) é conferida no código. A v1 ainda não foi publicada
-// (nenhum banco real existe), por isso foi editada em vez de ganhar uma v2.
+// (nenhum banco real existe), por isso foi editada em vez de ganhar uma v2. Última edição (16/11/2026):
+// plataforma 'ep' (Educação Profissional), antes de o app abrir o banco pela primeira vez (fila offline da
+// correção). Daqui em diante, mudança de esquema só por migração nova.
 const ESQUEMA_V1: &str = r#"
 CREATE TABLE IF NOT EXISTS turmas (
     id             TEXT    NOT NULL PRIMARY KEY,
@@ -145,12 +256,12 @@ CREATE INDEX IF NOT EXISTS idx_indicadores_risco_ativos
 -- proteção acabar (`aulas_a_recoletar`). A marca some quando a aula volta a ser importada.
 CREATE TABLE IF NOT EXISTS aulas_a_recoletar (
     aula_id    TEXT    NOT NULL PRIMARY KEY,
-    plataforma TEXT    NOT NULL CHECK (plataforma IN ('dc', 'sdf', 'bi')),
+    plataforma TEXT    NOT NULL CHECK (plataforma IN ('dc', 'sdf', 'bi', 'ep')),
     marcado_em INTEGER NOT NULL
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS telemetria_conectores (
-    plataforma    TEXT    NOT NULL PRIMARY KEY CHECK (plataforma IN ('dc', 'sdf', 'bi')),
+    plataforma    TEXT    NOT NULL PRIMARY KEY CHECK (plataforma IN ('dc', 'sdf', 'bi', 'ep')),
     status        TEXT    NOT NULL
                   CHECK (status IN ('OK', 'SESSAO_EXPIRADA', 'LAYOUT_ALTERADO', 'TIMEOUT', 'FALHA')),
     detalhe       TEXT,
@@ -159,7 +270,7 @@ CREATE TABLE IF NOT EXISTS telemetria_conectores (
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS cursores_sync (
-    plataforma    TEXT    NOT NULL PRIMARY KEY CHECK (plataforma IN ('dc', 'sdf', 'bi')),
+    plataforma    TEXT    NOT NULL PRIMARY KEY CHECK (plataforma IN ('dc', 'sdf', 'bi', 'ep')),
     valor         TEXT    NOT NULL,
     atualizado_em INTEGER NOT NULL
 ) STRICT;
@@ -169,7 +280,7 @@ CREATE TABLE IF NOT EXISTS cursores_sync (
 CREATE TABLE IF NOT EXISTS outbox (
     id                   INTEGER NOT NULL PRIMARY KEY,
     chave_idempotencia   TEXT    NOT NULL UNIQUE,
-    plataforma           TEXT    NOT NULL CHECK (plataforma IN ('dc', 'sdf', 'bi')),
+    plataforma           TEXT    NOT NULL CHECK (plataforma IN ('dc', 'sdf', 'bi', 'ep')),
     tipo                 TEXT    NOT NULL,
     payload              TEXT    NOT NULL CHECK (json_valid(payload)),
     status               TEXT    NOT NULL DEFAULT 'PENDING_SYNC'

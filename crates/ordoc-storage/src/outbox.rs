@@ -43,6 +43,9 @@ pub fn chave_frequencia(aula_id: &str) -> String {
     )
 }
 
+/// Marca do item que foi ao outro aparelho sem confirmação (ver `devolver_em_duvida`).
+pub const MARCA_DUVIDA_REPASSE: &str = "repasse: entregue ao PC sem confirmação; passe a fila de novo";
+
 /// Um item da fila. O `Debug` não mostra o payload (tem RA dos alunos: LGPD).
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct ItemOutbox {
@@ -195,6 +198,89 @@ impl BancoOrdoc {
         Ok(itens)
     }
 
+    /// Reserva EM ORDEM (pedido do professor em 16/11/2026: "envia tudo certinho na ordem que foi feito"): em cada
+    /// plataforma, só o item mais antigo ainda não sincronizado (menor `id`) pode sair, e só se ele estiver
+    /// `PENDING_SYNC` e com a hora de tentativa vencida. Se o mais antigo está em envio, esperando nova tentativa ou
+    /// `FAILED`, os seguintes da MESMA plataforma esperam (nunca passam na frente); as outras plataformas seguem.
+    /// Devolve no máximo um item por plataforma, em ordem de `id`.
+    pub fn reservar_em_ordem(&self) -> Result<Vec<ItemOutbox>> {
+        let mut itens = listar(
+            &self.conn,
+            concat!(
+                "UPDATE outbox SET status = 'IN_FLIGHT', atualizado_em = ?1 WHERE id IN (",
+                "SELECT o.id FROM outbox o WHERE o.status = 'PENDING_SYNC' AND o.proxima_tentativa_em <= ?1 ",
+                "AND o.id = (SELECT MIN(i.id) FROM outbox i WHERE i.plataforma = o.plataforma ",
+                "AND i.status IN ('PENDING_SYNC', 'IN_FLIGHT', 'FAILED'))) RETURNING ",
+                colunas_outbox!()
+            ),
+            params![self.agora()],
+            item_da_linha,
+        )?;
+        itens.sort_by_key(|i| i.id);
+        Ok(itens)
+    }
+
+    /// Reserva para PASSAR AO OUTRO APARELHO (repasse P2P, documentação interna c.7): em cada plataforma, os
+    /// itens `PENDING_SYNC` em ordem de `id` até o primeiro que está em envio ou `FAILED` (esse e os seguintes ficam,
+    /// para o outro aparelho nunca mandar um item na frente de um mais antigo). Não olha a hora da próxima tentativa:
+    /// o professor pediu para passar a fila agora. Marca `IN_FLIGHT`; devolve em ordem de `id`, no máximo `limite`.
+    pub fn reservar_para_repasse(&self, limite: u32) -> Result<Vec<ItemOutbox>> {
+        let mut itens = listar(
+            &self.conn,
+            concat!(
+                "UPDATE outbox SET status = 'IN_FLIGHT', atualizado_em = ?1 WHERE id IN (",
+                "SELECT o.id FROM outbox o WHERE o.status = 'PENDING_SYNC' AND NOT EXISTS (",
+                "SELECT 1 FROM outbox i WHERE i.plataforma = o.plataforma AND i.id < o.id ",
+                "AND i.status IN ('IN_FLIGHT', 'FAILED')) ORDER BY o.id LIMIT ?2) RETURNING ",
+                colunas_outbox!()
+            ),
+            params![self.agora(), limite],
+            item_da_linha,
+        )?;
+        itens.sort_by_key(|i| i.id);
+        Ok(itens)
+    }
+
+    /// O item saiu para o outro aparelho mas a confirmação não voltou (a conexão caiu): ele PODE já estar na fila do
+    /// PC. Fica pendente só para o próximo repasse (que reenvia; o PC reconhece a repetição) e NÃO sai daqui para o
+    /// portal: a próxima tentativa vai para daqui a 30 dias e o "Enviar agora" não o antecipa (regra 11 do desenho:
+    /// só um aparelho envia ao portal). `false` se ele não estava reservado.
+    pub fn devolver_em_duvida(&self, id: i64) -> Result<bool> {
+        let agora = self.agora();
+        Ok(self
+            .conn
+            .prepare_cached(
+                "UPDATE outbox SET status = 'PENDING_SYNC', proxima_tentativa_em = ?2, ultimo_erro = ?3, atualizado_em = ?4
+                 WHERE id = ?1 AND status = 'IN_FLIGHT'",
+            )?
+            .execute(params![id, agora + 30 * 24 * 3600 * 1000, MARCA_DUVIDA_REPASSE, agora])?
+            > 0)
+    }
+
+    /// Devolve à fila um item reservado que não chegou a sair (a conexão caiu no meio do repasse), sem gastar
+    /// tentativa nem mudar a hora da próxima. `false` se ele não estava reservado.
+    pub fn devolver_reserva(&self, id: i64) -> Result<bool> {
+        Ok(self
+            .conn
+            .prepare_cached(
+                "UPDATE outbox SET status = 'PENDING_SYNC', atualizado_em = ?2 WHERE id = ?1 AND status = 'IN_FLIGHT'",
+            )?
+            .execute(params![id, self.agora()])?
+            > 0)
+    }
+
+    /// Hora (ms) da próxima tentativa mais cedo entre os itens que podem sair em ordem (o worker dorme até lá).
+    pub fn proxima_tentativa_em_ordem(&self) -> Result<Option<i64>> {
+        Ok(self
+            .conn
+            .prepare_cached(
+                "SELECT MIN(o.proxima_tentativa_em) FROM outbox o WHERE o.status = 'PENDING_SYNC' \
+                 AND o.id = (SELECT MIN(i.id) FROM outbox i WHERE i.plataforma = o.plataforma \
+                 AND i.status IN ('PENDING_SYNC', 'IN_FLIGHT', 'FAILED'))",
+            )?
+            .query_row([], |r| r.get(0))?)
+    }
+
     /// O envio da `versao_enviada` deu certo. Devolve `SYNCED`, ou `PENDING_SYNC` se o professor
     /// mudou o item durante o envio (a versão nova ainda precisa sair).
     pub fn marcar_sincronizado(&self, id: i64, versao_enviada: i64) -> Result<StatusSincronizacao> {
@@ -293,6 +379,19 @@ impl BancoOrdoc {
                  WHERE status = 'FAILED'",
             )?
             .execute([self.agora()])?)
+    }
+
+    /// O professor tocou em "Enviar agora": o que espera a próxima tentativa pode sair já (sem mexer nas
+    /// tentativas gastas nem no que falhou de vez).
+    pub fn antecipar_pendentes(&self) -> Result<usize> {
+        Ok(self
+            .conn
+            .prepare_cached(
+                "UPDATE outbox SET proxima_tentativa_em = ?1, atualizado_em = ?1
+                 WHERE status = 'PENDING_SYNC' AND proxima_tentativa_em > ?1
+                   AND (ultimo_erro IS NULL OR ultimo_erro <> ?2)",
+            )?
+            .execute(params![self.agora(), MARCA_DUVIDA_REPASSE])?)
     }
 
     /// O professor desistiu do envio (tela de Pendências: "usar a versão do sistema oficial").
@@ -394,6 +493,73 @@ mod testes {
 
     fn timeout() -> ErroConector {
         ErroConector::Timeout("sem resposta".into())
+    }
+
+    fn op(chave: &str, plataforma: Plataforma) -> OperacaoRemota {
+        OperacaoRemota { chave_idempotencia: chave.into(), plataforma, tipo: "nota".into(), payload: json!({}) }
+    }
+
+    #[test]
+    fn repasse_leva_a_fila_em_ordem_ate_o_primeiro_travado_de_cada_plataforma() {
+        let t = BancoTeste::novo();
+        let b = &t.banco;
+        let a1 = b.enfileirar(&op("dc:1", Plataforma::DiarioClasse)).unwrap();
+        let s1 = b.enfileirar(&op("sdf:1", Plataforma::SalaDoFuturo)).unwrap();
+        assert_eq!(b.reservar_lote(2).unwrap().len(), 2);
+        // o do DC falha de vez: os seguintes do DC ficam (nunca passam na frente dele); o da Sala do Futuro espera
+        // nova tentativa daqui a 10 minutos, e o repasse leva mesmo assim (o professor pediu agora)
+        b.marcar_falha(a1, 1, &ErroConector::LayoutAlterado("x".into()), 0, 3).unwrap();
+        b.marcar_falha(s1, 1, &timeout(), 10 * MINUTO, 3).unwrap();
+        let a2 = b.enfileirar(&op("dc:2", Plataforma::DiarioClasse)).unwrap();
+        let s2 = b.enfileirar(&op("sdf:2", Plataforma::SalaDoFuturo)).unwrap();
+        let ids: Vec<i64> = b.reservar_para_repasse(10).unwrap().iter().map(|i| i.id).collect();
+        assert_eq!(ids, vec![s1, s2]);
+        assert_eq!(b.obter_item_outbox(a2).unwrap().unwrap().status, PendingSync);
+        // conexão caiu: volta sem gastar tentativa
+        assert!(b.devolver_reserva(s2).unwrap());
+        assert!(!b.devolver_reserva(s2).unwrap());
+        let i = b.obter_item_outbox(s2).unwrap().unwrap();
+        assert_eq!((i.status, i.tentativas), (PendingSync, 0));
+        assert_eq!(b.obter_item_outbox(s1).unwrap().unwrap().status, InFlight);
+    }
+
+    #[test]
+    fn em_ordem_um_por_plataforma_e_o_atrasado_segura_os_seguintes() {
+        let t = BancoTeste::novo();
+        let a1 = t.banco.enfileirar(&op("dc:1", Plataforma::DiarioClasse)).unwrap();
+        let a2 = t.banco.enfileirar(&op("dc:2", Plataforma::DiarioClasse)).unwrap();
+        let b1 = t.banco.enfileirar(&op("sdf:1", Plataforma::SalaDoFuturo)).unwrap();
+
+        // um por plataforma, o mais antigo de cada
+        let lote = t.banco.reservar_em_ordem().unwrap();
+        assert_eq!(lote.iter().map(|i| i.id).collect::<Vec<_>>(), vec![a1, b1]);
+        // a1 em envio: a2 não passa na frente
+        assert!(t.banco.reservar_em_ordem().unwrap().is_empty());
+
+        // a1 falha (timeout): volta daqui a 5 min; a2 continua esperando, mesmo vencido
+        t.banco.marcar_falha(a1, 1, &timeout(), 5 * MINUTO, 8).unwrap();
+        t.banco.marcar_sincronizado(b1, 1).unwrap();
+        assert!(t.banco.reservar_em_ordem().unwrap().is_empty(), "a2 nunca sai antes de a1");
+        assert_eq!(t.banco.proxima_tentativa_em_ordem().unwrap(), Some(t.agora() + 5 * MINUTO));
+
+        t.avancar(5 * MINUTO);
+        let lote = t.banco.reservar_em_ordem().unwrap();
+        assert_eq!(lote.iter().map(|i| i.id).collect::<Vec<_>>(), vec![a1]);
+        t.banco.marcar_sincronizado(a1, 1).unwrap();
+        assert_eq!(t.banco.reservar_em_ordem().unwrap()[0].id, a2, "agora sim, o seguinte");
+    }
+
+    #[test]
+    fn falha_definitiva_segura_a_fila_ate_o_professor_decidir() {
+        let mut t = BancoTeste::novo();
+        let a1 = t.banco.enfileirar(&op("dc:1", Plataforma::DiarioClasse)).unwrap();
+        let a2 = t.banco.enfileirar(&op("dc:2", Plataforma::DiarioClasse)).unwrap();
+        t.banco.reservar_em_ordem().unwrap();
+        let recusa = ErroConector::Recusada("a plataforma recusou".into());
+        assert_eq!(t.banco.marcar_falha(a1, 1, &recusa, 0, 8).unwrap(), Failed);
+        assert!(t.banco.reservar_em_ordem().unwrap().is_empty(), "FAILED na frente segura a fila");
+        assert!(t.banco.descartar_item_outbox(a1).unwrap());
+        assert_eq!(t.banco.reservar_em_ordem().unwrap()[0].id, a2);
     }
 
     #[test]

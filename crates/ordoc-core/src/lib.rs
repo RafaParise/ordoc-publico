@@ -22,11 +22,22 @@
 )]
 
 pub mod alert_rules;
+pub mod atalhos;
+pub mod chamada;
+pub mod concursos;
 pub mod conector;
 pub mod desempenho;
+pub mod documentacao;
 pub mod error;
+pub mod escopo;
 pub mod modelos;
+pub mod pei;
+pub mod planos_apoio;
+pub mod plataformas;
 pub mod portal_aluno;
+pub mod registro_aula;
+pub mod relatorio_aluno;
+pub mod relatorio_turma;
 pub mod presenca_professor;
 pub mod situacao_funcional;
 pub mod visao;
@@ -56,7 +67,7 @@ pub use modelos::{
     RA_AUSENTE,
 };
 pub use presenca_professor::{
-    cor_do_dia, origem_da_chamada, pendencias, AulaDiario, CorDiaProfessor, EstadoAulaProfessor,
+    cor_do_dia, dia_da_semana, origem_da_chamada, pendencias, somar_dias, AulaDiario, CorDiaProfessor, EstadoAulaProfessor,
     JanelasEdicao, LancamentoDiario, OrigemChamada, PendenciaPresenca, QuemPodeLancar,
 };
 pub use situacao_funcional::{

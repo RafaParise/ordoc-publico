@@ -100,10 +100,21 @@ impl DeviceIdentity {
         SubKey(self.secret.to_bytes())
     }
 
-    pub fn derive_shared_channel(&self, peer_public_bytes: &[u8; 32]) -> SubKey {
+    /// Chave do canal com o par (X25519 + BLAKE3). Recusa (`WeakPeerKey`) chave pública de baixa ordem ou zero:
+    /// com ela o segredo combinado sai igual para qualquer segredo local e a cifra fica previsível
+    /// (`was_contributory`, autorizado pelo Rafael em 20/11/2026; item d.5 de documentação interna).
+    pub fn derive_shared_channel(&self, peer_public_bytes: &[u8; 32]) -> Result<SubKey> {
         let peer_pub = PublicKey::from(*peer_public_bytes);
         let shared = self.secret.diffie_hellman(&peer_pub);
+        if !shared.was_contributory() {
+            return Err(CryptoError::WeakPeerKey);
+        }
         let channel_key = blake3::derive_key("ordoc.e2ee.p2p.channel.v1", shared.as_bytes());
-        SubKey(channel_key)
+        Ok(SubKey(channel_key))
     }
+}
+
+/// `true` se a chave pública é de baixa ordem (ou zero) e seria recusada por `derive_shared_channel`.
+pub fn is_weak_public_key(public_bytes: &[u8; 32]) -> bool {
+    DeviceIdentity::generate().derive_shared_channel(public_bytes).is_err()
 }

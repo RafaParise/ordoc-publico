@@ -327,6 +327,19 @@ pub struct VisaoDuvida {
     pub modo_offline: bool,
 }
 
+/// Pedido de design pronto para a IA do Canva (26/11/2026): já higienizado no aparelho.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VisaoPedidoCanva {
+    /// Tipo reconhecido, em português ("cartaz", "apresentação (slides)"...).
+    pub tipo: String,
+    /// Texto que vai para a IA do Canva (nomes protegidos, CPF, e-mail e RA já trocados por marcadores).
+    pub texto: String,
+    /// Página do Canva para começar esse tipo (modelos e "criar em branco").
+    pub atalho: String,
+    /// Quantos dados pessoais foram trocados por marcadores (a tela avisa para não pôr nome de aluno).
+    pub trocados: usize,
+}
+
 /// Uma mensagem da lista da caixa do Outlook (sem o endereço do remetente, só o domínio).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MensagemCaixaVisao {
@@ -345,11 +358,124 @@ pub struct VisaoCaixa {
     pub mensagens: Vec<MensagemCaixaVisao>,
 }
 
+/// Uma reunião do calendário do Outlook (@professor). `link` = endereço oficial do Teams (vazio quando a página não o
+/// mostrou: o botão abre o app do Teams, onde a reunião está na agenda).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct ReuniaoVisao {
+    pub titulo: String,
+    pub quando: String,
+    pub teams: bool,
+    #[serde(default)]
+    pub link: String,
+}
+
+/// Um atalho da SED lido do menu (texto da interface e o caminho dentro da SED).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct AtalhoSed {
+    pub rotulo: String,
+    pub caminho: String,
+}
+
+/// Bonificação por Resultados (SED): o ciclo e as atribuições com meta. Sem CPF, RG nem nome.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct VisaoBonus {
+    pub fonte: String,
+    /// "2026-2027" (vazio se a SED não mostrou o título).
+    pub ciclo: String,
+    /// Uma linha por ano letivo: "2026: 2 atribuição(ões)".
+    pub linhas: Vec<String>,
+    /// Metas por turma: "Escola · Turma · Disciplina: base 5,2 → Ouro 5,8 · Diamante 6,4".
+    #[serde(default)]
+    pub metas: Vec<String>,
+}
+
+/// Contracheques do SOU SP: meses disponíveis e os que faltam (o resto é pedido por protocolo). Sem valores.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct VisaoContracheques {
+    pub fonte: String,
+    /// "MM/AAAA" na ordem da página.
+    pub meses: Vec<String>,
+    /// "MM/AAAA" do ano mais recente, de janeiro até o último mês disponível, que não aparecem.
+    pub faltando: Vec<String>,
+    /// Demonstrativos do mês aberto na página (folha normal, suplementar...).
+    pub demonstrativos: usize,
+}
+
+/// Os atalhos da atribuição de aulas no cartão da tela SED.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct VisaoAtribuicao {
+    pub fonte: String,
+    pub atalhos: Vec<AtalhoSed>,
+    /// Títulos e avisos da página de atribuição (a fase), texto da interface da SED.
+    #[serde(default)]
+    pub fase: Vec<String>,
+}
+
+/// As reuniões do dia na tela Outlook.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct VisaoReunioes {
+    pub fonte: String,
+    pub reunioes: Vec<ReuniaoVisao>,
+}
+
 /// Um dia do calendário do Professor Presente: `data` AAAA-MM-DD e `cor` (verde, amarelo, branco, vermelho, cinza).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DiaPresencaVisao {
     pub data: String,
     pub cor: String,
+}
+
+/// Uma aula do dia como o Professor Presente mostra no modal (horário, escola, turma, disciplina e a cor).
+/// Dado do professor (a grade dele), nada de estudante.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AulaDiaVisao {
+    /// `HH:MM`.
+    pub inicio: String,
+    /// `HH:MM`.
+    pub fim: String,
+    pub escola: String,
+    pub turma: String,
+    pub disciplina: String,
+    /// verde, amarelo, branco, vermelho, cinza ou desconhecida.
+    pub cor: String,
+}
+
+/// As aulas de um dia. `referencia` é a data cujo modal foi lido: igual a `data` quando a SED já mostra o dia;
+/// senão, o mesmo dia da semana numa semana anterior (a grade semanal se repete).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct AulasDoDiaVisao {
+    /// AAAA-MM-DD.
+    pub data: String,
+    /// AAAA-MM-DD do modal lido (vazio se nenhum modal trouxe aula).
+    pub referencia: String,
+    pub aulas: Vec<AulaDiaVisao>,
+}
+
+/// Uma linha da Avaliação de Desempenho da SED (uma por escola e vínculo), sem nome nem CPF.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct LinhaAvaliacaoVisao {
+    pub ure: String,
+    pub escola: String,
+    pub perfil: String,
+    pub di: Option<u32>,
+    pub categoria: String,
+    pub diario_classe_pct: Option<f64>,
+    pub formacao_pct: Option<f64>,
+    pub metas_pct: Option<f64>,
+    pub estudantes_pct: Option<f64>,
+    pub trio_gestor_pct: Option<f64>,
+    pub feedback: String,
+    /// "verde", "amarelo", "vermelho", "cinza" ou "?".
+    pub farol: String,
+}
+
+/// Cartão da Avaliação de Desempenho na tela da SED.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct VisaoAvaliacao {
+    pub fonte: String,
+    /// AAAA-MM-DD da leitura (vazio = nunca lida).
+    pub atualizado: String,
+    pub linhas: Vec<LinhaAvaliacaoVisao>,
 }
 
 /// Cartão do Professor Presente no painel.
@@ -359,6 +485,9 @@ pub struct VisaoPresenca {
     /// AAAA-MM do calendário lido (vazio se ainda não houve leitura).
     pub mes: String,
     pub dias: Vec<DiaPresencaVisao>,
+    /// Hoje e o próximo dia letivo, com as aulas e as turmas (lidos do modal do dia).
+    #[serde(default)]
+    pub aulas: Vec<AulasDoDiaVisao>,
 }
 
 /// Tarefa da Educação Profissional com envio esperando avaliação (só contagens; nunca nome nem nota de aluno).
@@ -388,6 +517,9 @@ pub struct VisaoCorrecao {
     pub itens: Vec<ItemCorrecaoVisao>,
     /// A IA local (módulo offline) está ligada? Sem ela, a sugestão vem da rubrica, sem modelo.
     pub ia_local: bool,
+    /// Avisos para o professor (ex.: envio que ficou de fora por nome repetido na turma).
+    #[serde(default)]
+    pub avisos: Vec<String>,
 }
 
 /// Um envio para corrigir. `indice` é a posição na coleta em memória (não sai do aparelho).
@@ -456,6 +588,31 @@ pub struct PreparoLancamento {
     pub notas: u32,
     /// Texto da pergunta: "Lançar 12 notas na tarefa X (2A)? ..."
     pub pergunta: String,
+}
+
+/// Um envio guardado na fila offline (sem dado de aluno: só onde, o quê, a situação e o motivo).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ItemFilaVisao {
+    pub id: i64,
+    /// "EP", "Tarefa SP"...
+    pub onde: String,
+    /// "notas de uma tarefa (12)".
+    pub o_que: String,
+    /// "esperando", "enviando", "falhou: decida".
+    pub situacao: String,
+    pub tentativas: u32,
+    pub erro: Option<String>,
+    pub criado_em_ms: i64,
+}
+
+/// A fila offline: o que foi confirmado e ainda não chegou ao portal, na ordem em que foi feito.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VisaoFila {
+    pub pendentes: u32,
+    pub falhas: u32,
+    pub itens: Vec<ItemFilaVisao>,
+    /// Resultado da última tentativa ("2 enviados, 1 esperando o login").
+    pub mensagem: String,
 }
 
 /// Tarefa publicada pelo professor no Tarefa SP (Gerenciador de Atividades da Sala do Futuro, cmsp.ip.tv).
@@ -529,6 +686,99 @@ pub struct OportunidadeVisao {
     pub perto: bool,
 }
 
+/// Data lida do formulário/edital, com a frase de onde saiu (o professor confere antes de confiar).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct DataLidaVisao {
+    pub tipo: String,
+    pub o_que: String,
+    /// AAAA-MM-DD.
+    pub data: String,
+    pub frase: String,
+}
+
+/// "Entender antes de se cadastrar": oportunidade que chegou por link (formulário do Google), lida da página
+/// pública (25/11/2026). Só o que a página mostra a qualquer um; o Ordoc nunca preenche o formulário.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct FichaOportunidadeVisao {
+    /// Endereço do formulário já resolvido (encurtador forms.gle aberto).
+    pub link: String,
+    /// "trabalho_em_prova", "concurso", "processo_seletivo", "curso" ou "outro".
+    pub tipo: String,
+    pub tipo_rotulo: String,
+    pub titulo: String,
+    #[serde(default)]
+    pub organizador: Option<String>,
+    pub aceitando: bool,
+    pub descricao: String,
+    pub valores: Vec<String>,
+    pub datas: Vec<DataLidaVisao>,
+    pub avisos: Vec<String>,
+    /// Títulos das perguntas do formulário.
+    pub campos: Vec<String>,
+    /// Dados pessoais que ele pede (CPF, banco, PIX...).
+    pub sensiveis: Vec<String>,
+    /// Pedidos de golpe (senha, cartão): o app avisa em vermelho.
+    pub alerta_golpe: Vec<String>,
+    /// Site para onde o botão leva.
+    pub destino: String,
+}
+
+impl FichaOportunidadeVisao {
+    /// Rótulo simples do tipo para a tela.
+    pub fn rotulo_do_tipo(tipo: &str) -> &'static str {
+        match tipo {
+            "trabalho_em_prova" => "Trabalho em prova (fiscal, aplicador)",
+            "concurso" => "Concurso",
+            "processo_seletivo" => "Processo seletivo",
+            "curso" => "Curso ou formação",
+            "banco_de_talentos" => "Banco de Talentos",
+            _ => "Outra oportunidade",
+        }
+    }
+
+    /// Como o "Meus concursos" guarda esta oportunidade (prazos, resumo e a descrição integral).
+    pub fn para_acompanhar(&self, estado: crate::concursos::EstadoInscricao) -> crate::concursos::ConcursoAcompanhado {
+        let corta = |s: &str, n: usize| s.chars().take(n).collect::<String>();
+        let primeiro = |t: &str| self.datas.iter().find(|d| d.tipo == t).map(|d| d.data.clone());
+        let mut resumo = Vec::new();
+        resumo.push(corta(&format!("O que é: {}", self.tipo_rotulo), 300));
+        if let Some(o) = &self.organizador {
+            resumo.push(corta(&format!("Quem organiza: {o}"), 300));
+        }
+        for v in self.valores.iter().take(4) {
+            resumo.push(corta(&format!("Paga: {v}"), 300));
+        }
+        for a in self.avisos.iter().take(4) {
+            resumo.push(corta(&format!("Atenção: {a}"), 300));
+        }
+        if !self.sensiveis.is_empty() {
+            resumo.push(corta(&format!("O formulário pede: {}", self.sensiveis.join(", ")), 300));
+        }
+        resumo.truncate(12);
+        crate::concursos::ConcursoAcompanhado {
+            id: self.link.clone(),
+            titulo: corta(&self.titulo, 200),
+            orgao: self.organizador.clone().map(|o| corta(&o, 200)).unwrap_or_default(),
+            link: self.link.clone(),
+            estado,
+            inscricao_ate: primeiro("inscricao"),
+            prova_em: primeiro("evento"),
+            taxa: if self.tipo == "trabalho_em_prova" { "sem taxa (é trabalho pago)".into() } else { String::new() },
+            tipo: self.tipo.clone(),
+            prazos: self
+                .datas
+                .iter()
+                .filter(|d| d.tipo != "outro")
+                .take(12)
+                .map(|d| crate::concursos::PrazoExtra { tipo: d.tipo.clone(), o_que: corta(&d.o_que, 80), data: d.data.clone() })
+                .collect(),
+            resumo,
+            descricao: corta(&self.descricao, 6000),
+            ..Default::default()
+        }
+    }
+}
+
 /// Canal fixo para o professor trabalhar em provas (aplicador, fiscal, chefe de sala) ou se cadastrar, com a
 /// regra que vale para ele e o grau de certeza da informação.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -566,6 +816,9 @@ pub struct VisaoPedidoPonte {
     pub origem: String,
     /// Intenção em snake_case (a mesma do `escolher`).
     pub intencao: String,
+    /// A mesma intenção em português, para a tela ("ver o que falta para ficar 100%").
+    #[serde(default)]
+    pub descricao: String,
     pub parametros: Vec<(String, String)>,
 }
 
@@ -725,6 +978,12 @@ pub struct VisaoPortalAlunos {
     pub links: Vec<LinkAlunoVisao>,
     pub erros: Vec<String>,
     pub avisos: Vec<String>,
+    /// Quando a plataforma EP foi lida pela última vez (ms desde 1970; o arquivo cifrado da coleta).
+    #[serde(default)]
+    pub lido_em_ms: Option<i64>,
+    /// "AAAA-MM-DD HH:MM" da última publicação do site (o PC avisa o celular ao publicar).
+    #[serde(default)]
+    pub publicado_em: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

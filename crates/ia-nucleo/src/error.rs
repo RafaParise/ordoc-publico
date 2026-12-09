@@ -85,7 +85,7 @@ impl From<rusqlite::Error> for ErroIa {
             E::FromSqlConversionFailure(..) => "FromSqlConversionFailure".to_owned(),
             E::ToSqlConversionFailure(_) => "ToSqlConversionFailure".to_owned(),
             E::IntegralValueOutOfRange(..) => "IntegralValueOutOfRange".to_owned(),
-            E::Utf8Error(_) => "Utf8Error".to_owned(),
+            E::Utf8Error(..) => "Utf8Error".to_owned(),
             E::NulError(_) => "NulError".to_owned(),
             E::ExecuteReturnedResults => "ExecuteReturnedResults".to_owned(),
             _ => "Outro".to_owned(),

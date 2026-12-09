@@ -24,8 +24,10 @@
 )]
 
 mod error;
+mod frequencia;
 mod migracoes;
 mod outbox;
+mod p2p;
 mod repositorios;
 mod riscos;
 mod sql;
@@ -39,10 +41,12 @@ use ordoc_crypto::{open_encrypted_database, MasterKey};
 use rusqlite::Connection;
 
 pub use error::{Result, StorageError};
+pub use frequencia::{ChamadaLida, FaltasDoNumero, FrequenciaDaTurma};
 pub use migracoes::VERSAO_ESQUEMA;
 pub use outbox::{
-    chave_frequencia, ContagemOutbox, ItemOutbox, MAX_TENTATIVAS_PADRAO, TIPO_FREQUENCIA,
+    chave_frequencia, ContagemOutbox, ItemOutbox, MARCA_DUVIDA_REPASSE, MAX_TENTATIVAS_PADRAO, TIPO_FREQUENCIA,
 };
+pub use p2p::{DirecaoSeq, ParConfiavel, Repasse};
 pub use repositorios::ResultadoLote;
 pub use riscos::{ResultadoRiscos, RiscoRegistrado};
 pub use telemetria::EstadoConector;

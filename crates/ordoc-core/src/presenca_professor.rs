@@ -296,6 +296,16 @@ pub(crate) fn dia_juliano(data: &str) -> Result<i64> {
     Ok(era * 146_097 + dia_da_era - 719_468)
 }
 
+/// `data` (AAAA-MM-DD) mais `dias` (pode ser negativo).
+pub fn somar_dias(data: &str, dias: i64) -> Result<String> {
+    Ok(data_de_dia_juliano(dia_juliano(data)? + dias))
+}
+
+/// Dia da semana de `data` (AAAA-MM-DD): 0 = domingo ... 6 = sábado (1970-01-01 foi quinta-feira).
+pub fn dia_da_semana(data: &str) -> Result<u8> {
+    Ok((dia_juliano(data)? + 4).rem_euclid(7) as u8)
+}
+
 pub(crate) fn data_de_dia_juliano(z: i64) -> String {
     let z = z + 719_468;
     let era = z.div_euclid(146_097);

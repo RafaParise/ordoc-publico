@@ -62,7 +62,7 @@ pub fn seal_for_peer(
     aad: &[u8],
 ) -> Result<E2eePacket> {
     let ephemeral = DeviceIdentity::generate();
-    let shared_key = ephemeral.derive_shared_channel(recipient_public);
+    let shared_key = ephemeral.derive_shared_channel(recipient_public)?;
     let envelope = encrypt_aead(&shared_key, plaintext, aad)?;
 
     Ok(E2eePacket {
@@ -76,7 +76,7 @@ pub fn open_from_peer(
     packet: &E2eePacket,
     aad: &[u8],
 ) -> Result<Vec<u8>> {
-    let shared_key = recipient_identity.derive_shared_channel(&packet.ephemeral_sender_pub);
+    let shared_key = recipient_identity.derive_shared_channel(&packet.ephemeral_sender_pub)?;
     let mut plaintext = decrypt_aead(&shared_key, &packet.envelope, aad)?;
 
     if plaintext.is_empty() {

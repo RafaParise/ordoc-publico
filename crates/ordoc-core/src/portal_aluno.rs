@@ -342,7 +342,10 @@ pub fn montar_painel(e: &EntradaPainel) -> Result<PainelAluno> {
             }
             let (bandeira, situacao) = classificar(i);
             let conta = matches!(i.tipo, TipoItem::RegistroAula | TipoItem::TarefaSp | TipoItem::Outro);
-            if conta && bandeira != Bandeira::Cinza {
+            // entregue e ainda sem correção não é "falta": fica fora da estimada (25/11/2026, A12: com 85 tarefas
+            // esperando correção, as 94 médias estimadas caíam abaixo de 5 e todos pareciam em risco por nota)
+            let aguardando = bandeira == Bandeira::Verde && i.nota.is_none();
+            if conta && bandeira != Bandeira::Cinza && !aguardando {
                 n_liberados += 1;
                 if let Some(n) = i.nota {
                     soma += n * 10.0 / i.nota_maxima;
@@ -463,6 +466,24 @@ mod testes {
         let f = m.faltas.as_ref().unwrap();
         assert_eq!(f.bandeira, Bandeira::Vermelha); // 27,5%
         assert!(p.avisos[0].contains("acima do limite"));
+    }
+
+    #[test]
+    fn entregue_esperando_correcao_nao_derruba_a_media_estimada() {
+        use SituacaoEntrega as S;
+        let e = EntradaPainel {
+            primeiro_nome: "Ficticio".into(),
+            turma: "2ª X".into(),
+            atualizado_em: "25/11/2026 21:00".into(),
+            itens: vec![
+                item("Redes", "S24A1", TipoItem::RegistroAula, S::Entregue, Some(8.0)),
+                item("Redes", "S24A2", TipoItem::RegistroAula, S::Entregue, None),
+                item("Redes", "S24A3", TipoItem::RegistroAula, S::Entregue, None),
+            ],
+            faltas: Vec::new(),
+        };
+        let m = &montar_painel(&e).unwrap().materias[0];
+        assert!((m.media_estimada.unwrap() - 8.0).abs() < 1e-9, "aguardando correção não conta como 0");
     }
 
     #[test]
